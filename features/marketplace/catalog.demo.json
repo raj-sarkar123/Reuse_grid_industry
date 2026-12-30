@@ -1,0 +1,56 @@
+[
+  {
+    "status": "Available",
+    "category": "Metal and Scrap",
+    "title": "304L Stainless Steel Sheet Offcuts",
+    "location": "Pune, India · Bharat Steelworks",
+    "quantity": "18.5 MT",
+    "price": "$1,420 / MT · Negotiable",
+    "image": "/demo/steel.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Plastic and Polymer",
+    "title": "Natural HDPE Blow-Molding Regrind",
+    "location": "Gothenburg, Sweden · NordicPolymers AB",
+    "quantity": "24.0 MT",
+    "price": "$890 / MT · Fixed",
+    "image": "/demo/polymer.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Textile and Fabric",
+    "title": "Unbleached 420 GSM Cotton Canvas Rolls",
+    "location": "Surat, India · Tapi Technical Textiles",
+    "quantity": "6,400 m",
+    "price": "$2.80 / m · Negotiable",
+    "image": "/demo/canvas.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Wood and Timber",
+    "title": "18mm Baltic Birch Plywood Offcuts",
+    "location": "Rotterdam, Netherlands · NordHolz BV",
+    "quantity": "12.0 m³",
+    "price": "$340 / m³ · Fixed",
+    "image": "/demo/wood.webp"
+  },
+  {
+    "status": "Reserved",
+    "category": "Rubber",
+    "title": "Vulcanized EPDM Sheet Trim Rolls",
+    "location": "Chennai, India · Deccan Elastomers",
+    "quantity": "7.8 MT",
+    "price": "$760 / MT · Negotiable",
+    "image": "/demo/rubber.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Glass",
+    "title": "Sorted Clear Float Glass Cullet",
+    "location": "Osaka, Japan · Kansai Glassworks Co.",
+    "quantity": "42.0 MT",
+    "price": "$95 / MT · Fixed",
+    "image": "/demo/glass.webp"
+  }
+]

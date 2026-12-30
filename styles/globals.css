@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-top: 5rem;
+}
+:focus-visible {
+  outline: 2px solid #176b4d;
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+fieldset,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  main {
+    overflow-wrap: anywhere;
+  }
+  nav[aria-label="Pagination"] {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.map-canvas {
+  position: relative;
+  height: 520px;
+  margin-top: 94px;
+  background: #dce7e4;
+}
+@media (min-width: 1024px) {
+  .map-canvas {
+    position: absolute;
+    inset: 0 380px 0 -6%;
+    margin: 0;
+    height: auto;
+  }
+}
+@media (max-width: 1023px) {
+  #map-preview-panel {
+    order: 1;
+  }
+  main:has(.map-canvas) > aside:first-of-type {
+    order: 2;
+    margin-top: 0;
+  }
+  #pin-osaka {
+    left: 80% !important;
+  }
+  #pin-surat {
+    top: 39% !important;
+  }
+  #pin-chennai {
+    top: 56% !important;
+  }
+  #pin-rotterdam {
+    top: 26% !important;
+  }
+}
+.bg-navy.text-label-sm {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #pin-rotterdam {
+    left: 60% !important;
+    top: 25% !important;
+  }
+  #pin-gothenburg {
+    left: 64% !important;
+    top: 19% !important;
+  }
+}
+
+@layer components {
+  .company-shell {
+    @apply flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-8;
+  }
+  .company-panel {
+    @apply min-w-0 bg-surface-card rounded-md border border-border p-gutter-md sm:p-gutter-lg flex flex-col gap-5;
+    overflow-wrap: anywhere;
+  }
+  .company-input {
+    @apply w-full min-w-0 rounded border border-border-strong bg-surface-card px-3.5 py-2 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary;
+  }
+  .company-input[aria-invalid="true"] {
+    @apply border-error;
+  }
+  .company-button {
+    @apply rounded bg-primary text-on-primary px-5 py-2.5 text-label-lg hover:bg-primary-dark disabled:opacity-60;
+  }
+}

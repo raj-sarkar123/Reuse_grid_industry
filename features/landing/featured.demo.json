@@ -1,0 +1,29 @@
+[
+  {
+    "status": "Available",
+    "category": "Metal and Scrap",
+    "title": "304L Stainless Steel Sheet Offcuts",
+    "location": "Pickup: Pune, Maharashtra, India",
+    "quantity": "18.5 MT",
+    "price": "$1,420 / MT · Negotiable",
+    "image": "/demo/steel.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Plastic and Polymer",
+    "title": "Natural HDPE Blow-Molding Regrind",
+    "location": "Pickup: Gothenburg, Sweden",
+    "quantity": "24.0 MT",
+    "price": "$890 / MT · Fixed",
+    "image": "/demo/polymer.webp"
+  },
+  {
+    "status": "Available",
+    "category": "Textile and Fabric",
+    "title": "Unbleached 420 GSM Cotton Canvas Rolls",
+    "location": "Pickup: Surat, Gujarat, India",
+    "quantity": "6,400 m",
+    "price": "$2.80 / m · Negotiable",
+    "image": "/demo/canvas.webp"
+  }
+]

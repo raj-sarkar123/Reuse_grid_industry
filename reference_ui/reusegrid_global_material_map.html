@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Material Map — ReUseGrid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#D8F8E5',
+        'on-primary-container': '#003826',
+        'accent': '#38A879',
+        'on-accent': '#0B2419',
+        'navy': '#172B35',
+        'on-navy': '#FFFFFF',
+        'surface': '#F7F9F7',
+        'on-surface': '#1D2925',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1D2925',
+        'surface-subtle': '#EEF2ED',
+        'on-surface-subtle': '#1D2925',
+        'text-secondary': '#57615A',
+        'text-muted': '#78847E',
+        'border': '#E6ECE8',
+        'border-strong': '#BEC9C1',
+        'success': '#176B4D',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F8E5',
+        'on-success-container': '#003826',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.48px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sticky Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-border">
+      <div class="max-w-full mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-4">
+        <a href="../landing/LandingPage.html" class="flex items-center gap-2.5 shrink-0">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="6" fill="#176B4D"></rect>
+            <path d="M8 9H15V16H8V9Z" stroke="#FFFFFF" stroke-width="1.75"></path>
+            <path d="M13 12H20V19H13V12Z" stroke="#38A879" stroke-width="1.75"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight">ReUseGrid</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+          <a href="../marketplace/MarketplaceDiscovery.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Marketplace</a>
+          <a href="../global-map/GlobalMaterialMap.html" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Explore Map</a>
+          <a href="../company-profile/CompanyProfile.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Companies</a>
+          <a href="../dashboard/CompanyDashboard.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Dashboard</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../marketplace/MarketplaceDiscovery.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-border-strong bg-surface-card hover:bg-surface-subtle font-label text-label-md text-on-surface">
+            <i data-lucide="list" class="w-4 h-4"></i>
+            <span>List View</span>
+          </a>
+          <a href="../create-listing/CreateMaterialListing.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-dark font-label text-label-lg">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>List a Material</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Screen Global Map Workspace (75-80% Viewport Map + Floating Controls) -->
+    <main class="flex-1 relative min-h-[760px] bg-surface-subtle overflow-hidden">
+      <!-- MapLibre / OpenStreetMap-style Light Vector Canvas -->
+      <svg viewBox="0 0 1280 760" class="w-full h-full min-h-[760px] object-cover select-none" aria-label="Interactive global industrial material pickup map">
+        <rect width="1280" height="760" fill="#DCE7E4"></rect>
+        <!-- Continents -->
+        <path d="M90,115 L310,95 L370,210 L260,320 L175,320 L110,220 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <path d="M265,365 L375,375 L415,520 L330,680 L255,630 L245,460 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <path d="M525,95 L700,85 L750,185 L665,245 L535,235 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <path d="M525,255 L700,260 L755,390 L690,590 L585,575 L515,395 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <path d="M720,105 L1120,95 L1185,295 L1030,415 L860,435 L765,310 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <path d="M985,490 L1145,495 L1175,620 L1025,645 Z" fill="#F7F9F7" stroke="#BEC9C1" stroke-width="1.2"></path>
+        <!-- Muted Roads / Shipping Lanes & Graticule -->
+        <line x1="0" y1="380" x2="1280" y2="380" stroke="#C9D6D0" stroke-dasharray="6 6"></line>
+        <line x1="640" y1="0" x2="640" y2="760" stroke="#C9D6D0" stroke-dasharray="6 6"></line>
+        <!-- Readable Country & City Labels -->
+        <text x="195" y="210" font-family="Inter, sans-serif" font-size="13" fill="#57615A" font-weight="600">UNITED STATES</text>
+        <text x="580" y="150" font-family="Inter, sans-serif" font-size="12" fill="#57615A" font-weight="600">NORTHERN EUROPE</text>
+        <text x="865" y="335" font-family="Inter, sans-serif" font-size="13" fill="#57615A" font-weight="600">INDIA</text>
+        <text x="1080" y="245" font-family="Inter, sans-serif" font-size="12" fill="#57615A" font-weight="600">JAPAN</text>
+        <text x="875" y="388" font-family="Inter, sans-serif" font-size="11" fill="#78847E">Pune · Chennai · Surat</text>
+      </svg>
+
+      <!-- Material Pickup Markers (Clickable, Selected vs Unselected, Clustered) -->
+      <div id="map-markers">
+        <!-- Selected Marker: Pune, India -->
+        <button type="button" onclick="selectMarker(&#39;pune&#39;)" id="pin-pune" style="left: 69%; top: 47%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary border-2 border-surface-card shadow-md transition-transform duration-state-change scale-110 z-20">
+          <i data-lucide="package" class="w-3.5 h-3.5"></i>
+          <span class="font-label text-label-sm whitespace-nowrap">Pune · $1,420/MT</span>
+        </button>
+
+        <!-- Cluster Marker: Gujarat / West India -->
+        <button type="button" onclick="selectMarker(&#39;surat&#39;)" id="pin-surat" style="left: 66%; top: 42%;" class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary-dark text-on-primary border-2 border-surface-card flex items-center justify-center font-label text-label-sm tabular-nums hover:scale-110 transition-transform z-10" title="Cluster: 6 material pickup locations in Gujarat">
+          6
+        </button>
+
+        <!-- Unselected Marker: Chennai, India -->
+        <button type="button" onclick="selectMarker(&#39;chennai&#39;)" id="pin-chennai" style="left: 72%; top: 53%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-card text-on-surface border border-primary hover:bg-primary-container transition-transform z-10">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span class="font-label text-label-sm whitespace-nowrap">Chennai · 7.8 MT</span>
+        </button>
+
+        <!-- Unselected Marker: Gothenburg, Sweden -->
+        <button type="button" onclick="selectMarker(&#39;gothenburg&#39;)" id="pin-gothenburg" style="left: 49%; top: 18%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-card text-on-surface border border-primary hover:bg-primary-container transition-transform z-10">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span class="font-label text-label-sm whitespace-nowrap">Gothenburg · 24 MT</span>
+        </button>
+
+        <!-- Unselected Marker: Rotterdam, Netherlands -->
+        <button type="button" onclick="selectMarker(&#39;rotterdam&#39;)" id="pin-rotterdam" style="left: 46%; top: 23%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-card text-on-surface border border-primary hover:bg-primary-container transition-transform z-10">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span class="font-label text-label-sm whitespace-nowrap">Rotterdam · 12 m³</span>
+        </button>
+
+        <!-- Unselected Marker: Osaka, Japan -->
+        <button type="button" onclick="selectMarker(&#39;osaka&#39;)" id="pin-osaka" style="left: 86%; top: 32%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-card text-on-surface border border-primary hover:bg-primary-container transition-transform z-10">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span class="font-label text-label-sm whitespace-nowrap">Osaka · 42 MT</span>
+        </button>
+      </div>
+
+      <!-- Top Floating Search Bar -->
+      <div class="absolute top-4 left-4 right-4 lg:left-80 lg:right-96 z-20 flex flex-wrap items-center gap-2">
+        <div class="flex-1 min-w-[240px] bg-surface-card border border-border rounded-md p-1.5 flex items-center gap-2 shadow-sm">
+          <i data-lucide="search" class="w-4 h-4 text-text-muted ml-2"></i>
+          <input id="map-area-search" type="search" placeholder="Search geographical area, city, or material..." class="min-w-0 flex-1 border-0 bg-transparent text-body-md text-on-surface focus:ring-0 p-1">
+          <button type="button" onclick="toggleEmptyMap(false)" class="shrink-0 px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Search Area</button>
+        </div>
+        <div class="bg-surface-card border border-border rounded-md px-3 py-2 flex items-center gap-2 shadow-sm">
+          <span id="map-visible-count" class="font-label text-label-md text-on-surface tabular-nums">6 pickup locations visible</span>
+          <span class="px-1.5 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+        </div>
+      </div>
+
+      <!-- Left Compact Filter Panel -->
+      <aside class="hidden lg:flex absolute top-4 left-4 w-72 bg-surface-card border border-border rounded-md p-4 flex-col gap-4 z-20 shadow-sm">
+        <div class="flex items-center justify-between border-b border-border pb-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-primary"></i>
+            <h1 class="font-headline text-headline-sm text-on-surface">Map Filters</h1>
+          </div>
+          <button type="button" onclick="toggleEmptyMap(false)" class="font-label text-label-sm text-primary hover:text-primary-dark">Clear</button>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-text-secondary">Material Category</span>
+          <select id="map-cat" onchange="applyMapFilter()" class="w-full rounded border border-border-strong bg-surface-card px-2.5 py-1.5 text-body-md text-on-surface">
+            <option value="all">All Categories</option>
+            <option value="Metal and Scrap">Metal and Scrap</option>
+            <option value="Plastic and Polymer">Plastic and Polymer</option>
+            <option value="Textile and Fabric">Textile and Fabric</option>
+            <option value="Wood and Timber">Wood and Timber</option>
+            <option value="Rubber">Rubber</option>
+            <option value="Glass">Glass</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-text-secondary">Country</span>
+          <select id="map-country" onchange="applyMapFilter()" class="w-full rounded border border-border-strong bg-surface-card px-2.5 py-1.5 text-body-md text-on-surface">
+            <option value="all">Global (All Countries)</option>
+            <option value="India">India</option>
+            <option value="Sweden">Sweden</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="Japan">Japan</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-text-secondary">Minimum Quantity (MT)</span>
+          <input type="number" placeholder="Any quantity" class="w-full rounded border border-border-strong bg-surface-card px-2.5 py-1.5 font-mono text-mono-md text-on-surface">
+        </label>
+
+        <div class="pt-2 border-t border-border flex items-center justify-between">
+          <span class="font-body text-body-sm text-text-secondary">Pins show pickup sites, not HQ</span>
+          <button type="button" onclick="toggleEmptyMap(true)" class="font-label text-label-sm text-text-secondary underline">Test Empty</button>
+        </div>
+      </aside>
+
+      <!-- Right Selected Listing Preview Panel -->
+      <aside id="map-preview-panel" class="absolute bottom-4 left-4 right-4 lg:left-auto lg:top-4 lg:bottom-auto lg:right-4 lg:w-88 bg-surface-card border border-border rounded-md overflow-hidden z-20 shadow-sm">
+        <div class="relative">
+          <img id="preview-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBVp78uCOf2jNkLXOl3QcRGLRJKdnjW385DnHMrpe2s_owb2LJR2AtokT7HFjR7dsUUKPJCzAg_FOMU2CYsNQm9AaXup8qxHAFMQqr9QvJxOoPJA-DCRMZ7JvSiXKi83KrWTchMLJ1JHhNEAaKqHH5SSE0bPQHCmb0lspNqnY4mXolRmVlf0TmsOgcKKYXjvuYztYkVmOgXuUCmx7x6IgdsJKtawcRtsyMZREl0g_k_RtQ6BkpCHEC2ZDLaOQ" alt="Selected material preview" class="w-full h-40 object-cover">
+          <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+            <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+            <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+          </div>
+        </div>
+        <div class="p-4 flex flex-col gap-2.5">
+          <span id="preview-cat" class="font-label text-label-sm text-primary">Metal and Scrap</span>
+          <h2 id="preview-title" class="font-title text-title-md text-on-surface">304L Stainless Steel Sheet Offcuts</h2>
+          <p id="preview-loc" class="font-body text-body-sm text-text-secondary">Pickup: Chakan Industrial Estate, Pune, India</p>
+          <p id="preview-coords" class="font-mono text-mono-md text-primary tabular-nums">18.7606° N, 73.8636° E</p>
+          <div class="py-2 border-y border-border flex items-center justify-between">
+            <span id="preview-qty" class="font-mono text-mono-md text-on-surface tabular-nums">18.5 MT</span>
+            <span id="preview-price" class="font-label text-label-lg text-on-surface tabular-nums">$1,420 / MT</span>
+          </div>
+          <p id="preview-company" class="font-body text-body-sm text-text-secondary">Supplier: Bharat Steelworks Pvt. Ltd.</p>
+          <a href="../material-detail/MaterialDetail.html" class="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-dark font-label text-label-lg">
+            <span>Open Material Details</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Map Empty State Overlay -->
+      <div id="map-empty-state" hidden class="absolute inset-0 bg-surface/80 flex items-center justify-center z-30 p-4">
+        <div class="bg-surface-card border border-border rounded-md p-8 max-w-md text-center flex flex-col items-center gap-3 shadow-sm">
+          <i data-lucide="map-pin-off" class="w-8 h-8 text-text-secondary"></i>
+          <h2 class="font-headline text-headline-sm text-on-surface">No materials match this area</h2>
+          <p class="font-body text-body-md text-text-secondary">Zoom out or clear active category and country filters to view global pickup locations.</p>
+          <button type="button" onclick="toggleEmptyMap(false)" class="px-5 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Reset Map Filters</button>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Zoom & Current Location Controls -->
+      <div class="hidden lg:flex flex-col gap-1.5 absolute bottom-6 right-6 z-20">
+        <button type="button" aria-label="Zoom in" class="w-10 h-10 rounded bg-surface-card border border-border hover:bg-surface-subtle flex items-center justify-center text-on-surface shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button type="button" aria-label="Zoom out" class="w-10 h-10 rounded bg-surface-card border border-border hover:bg-surface-subtle flex items-center justify-center text-on-surface shadow-sm">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+        </button>
+        <button type="button" aria-label="Current location" class="w-10 h-10 rounded bg-surface-card border border-border hover:bg-surface-subtle flex items-center justify-center text-primary shadow-sm mt-1">
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script data-stitch-original-script="088b3c6fe921521e===../../images/metal_steel_coils.jpg|||53578e7c39bcd08f===../../images/textile_cotton_rolls.jpg|||01bcbace74854c49===../../images/rubber_epdm_rolls.jpg|||30e39d49173df571===../../images/plastic_hdpe_pellets.jpg|||8b72a661bddae51c===../../images/glass_cullet_bins.jpg">
+    const listings = {
+      pune: { img: 'https://lh3.googleusercontent.com/aida/ALJJyrBVp78uCOf2jNkLXOl3QcRGLRJKdnjW385DnHMrpe2s_owb2LJR2AtokT7HFjR7dsUUKPJCzAg_FOMU2CYsNQm9AaXup8qxHAFMQqr9QvJxOoPJA-DCRMZ7JvSiXKi83KrWTchMLJ1JHhNEAaKqHH5SSE0bPQHCmb0lspNqnY4mXolRmVlf0TmsOgcKKYXjvuYztYkVmOgXuUCmx7x6IgdsJKtawcRtsyMZREl0g_k_RtQ6BkpCHEC2ZDLaOQ', cat: 'Metal and Scrap', title: '304L Stainless Steel Sheet Offcuts', loc: 'Pickup: Chakan Industrial Estate, Pune, India', coords: '18.7606° N, 73.8636° E', qty: '18.5 MT', price: '$1,420 / MT', company: 'Supplier: Bharat Steelworks Pvt. Ltd.' },
+      surat: { img: 'https://lh3.googleusercontent.com/aida/ALJJyrCyWti4L9Lpt_pvhlm_Nvjmdblsb9eoUIUZrTl1MqyrUjS7H_-NDNarmjqBIoEMYWW808XFAL0dYXu0uHQetk5RDdUiPgzM4e5253C7CJzyVT-wrPD7vs5wEbPpQzd3O2-QUNXdhtZHURlJCCHO1yza1ejxc2asS8mV1z4vUcNUOKOPs9CZLKnnUPR3UpjtqYZ6PUqo2KdZiiitikMSEXtpzutmSgwqJ5CMAAOnmgS5J49oMlhwgWqCXBQ2RI0USw', cat: 'Textile and Fabric', title: 'Unbleached 420 GSM Cotton Canvas Rolls', loc: 'Pickup: Sachin GIDC, Surat, India', coords: '21.0853° N, 72.8594° E', qty: '6,400 m', price: '$2.80 / m', company: 'Supplier: Tapi Technical Textiles' },
+      chennai: { img: 'https://lh3.googleusercontent.com/aida/ALJJyrCESmI1RL3edjKuwi2h4juX3CBUK_TButXeNpqeAzq8n5bH9HPXGbUYiyfK8ZroYj1X_GBhMt3zY6Gp7ySvRB9CcmvBFIblFKRFVNni6ChBWza8KMNOAEK3BkOOTKOpvuivrrkyHRrnDktY7s_p2R9jAydFztzt0isY9lHNOI54Wmn2skILu36ISQEKgBOYT8Gnp-vqBEM28teOHV1YaOv58hFsbH1x-c3IlhH8ff6Ga572v4HHrv0Q2Gxp3Q', cat: 'Rubber', title: 'Vulcanized EPDM Sheet Trim Rolls', loc: 'Pickup: Sriperumbudur, Chennai, India', coords: '12.9675° N, 79.9419° E', qty: '7.8 MT', price: '$760 / MT', company: 'Supplier: Deccan Elastomers' },
+      gothenburg: { img: 'https://lh3.googleusercontent.com/aida/ALJJyrABEBSiPvWsos9Z91s4LNcGYpOKibZPG0GV7D6SrCWbCcZSdJuCNc4LHmtow1IgK0A3oyYH-pmIUPK33ybuyzuMQhF7glD5ZQoc7k-aVfv-K-8Kb4EZxeXH1FU9_yXtE3bzvShi-CQ3rXudY3r89uVtbG4IkUGRgXWPgOiRUWCZgds5gGjjAUNW66BL2AJO4JXrDpBea8qhHB40CnJx6g3PvhCThIhrysZGv4NTMlW9lNV0BdCZI6XQzAHyeyBrGQ', cat: 'Plastic and Polymer', title: 'Natural HDPE Blow-Molding Regrind', loc: 'Pickup: Hisingen Port Zone, Gothenburg, Sweden', coords: '57.7089° N, 11.9746° E', qty: '24.0 MT', price: '$890 / MT', company: 'Supplier: NordicPolymers AB' },
+      rotterdam: { img: '../../images/wood_timber_pallets.jpg', cat: 'Wood and Timber', title: '18mm Baltic Birch Plywood Offcuts', loc: 'Pickup: Maasvlakte, Rotterdam, Netherlands', coords: '51.9244° N, 4.4777° E', qty: '12.0 m³', price: '$340 / m³', company: 'Supplier: NordHolz BV' },
+      osaka: { img: 'https://lh3.googleusercontent.com/aida/ALJJyrAqjduE1i1ZzNh2mJT-9b9GYT1HGztzgiWIklIWObZqE1YUsCfsLMJF-9Z2Zjm1oTosegT9_g6ugTqA2ZRJjpV7aDPJW6OfijNANa7OpI_3kSr_kIGa3iTPqN0qXiyRFttjsQispkrF8BF-yYLpsYztxSij4RTKwpiM-aR8SFOL0GEXsxI0UnjM7TfvocaSSsebDnjy1ElnFLlfNNZ0WqOvYPUT8tilJIGJsyuxg2z78Q3ZIFA9ilGNt04QYg', cat: 'Glass', title: 'Sorted Clear Float Glass Cullet', loc: 'Pickup: Sakai Industrial Port, Osaka, Japan', coords: '34.5733° N, 135.4830° E', qty: '42.0 MT', price: '$95 / MT', company: 'Supplier: Kansai Glassworks Co.' }
+    };
+    function selectMarker(key) {
+      const d = listings[key];
+      if (!d) return;
+      document.getElementById('preview-img').src = d.img;
+      document.getElementById('preview-cat').textContent = d.cat;
+      document.getElementById('preview-title').textContent = d.title;
+      document.getElementById('preview-loc').textContent = d.loc;
+      document.getElementById('preview-coords').textContent = d.coords;
+      document.getElementById('preview-qty').textContent = d.qty;
+      document.getElementById('preview-price').textContent = d.price;
+      document.getElementById('preview-company').textContent = d.company;
+    }
+    function applyMapFilter() {
+      const cat = document.getElementById('map-cat').value;
+      const country = document.getElementById('map-country').value;
+      if (cat === 'Glass' && country === 'India') toggleEmptyMap(true);
+      else toggleEmptyMap(false);
+    }
+    function toggleEmptyMap(show) {
+      const el = document.getElementById('map-empty-state');
+      if (show) el.removeAttribute('hidden');
+      else {
+        el.setAttribute('hidden', '');
+        document.getElementById('map-cat').value = 'all';
+        document.getElementById('map-country').value = 'all';
+      }
+    }
+  </script>
+
+
+</body></html>

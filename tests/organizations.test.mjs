@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PGlite } from "@electric-sql/pglite";
+import { postgis } from "@electric-sql/pglite-postgis";
+import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+test("in-memory PostGIS transactions, ownership, storage and public projection", async (t) => {
+  const db = new PGlite({ extensions: { postgis } });
+  t.after(() => db.close());
+  const rows = async (sql, args) => (await db.query(sql, args)).rows;
+  const one = async (sql, args) => Object.values((await rows(sql, args))[0])[0];
+  for (const f of [
+    "tests/fixtures/supabase.sql",
+    "supabase/schema.sql",
+    "supabase/storage.sql",
+  ])
+    await db.exec(readFileSync(f, "utf8"));
+  const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+  for (const id of [a, b, c])
+    await db.exec(
+      `insert into auth.users values ('${id}',now(),'{"full_name":"Test Owner"}');insert into auth.sessions values ('${id}','${id}',null);`,
+    );
+  const as = (id) =>
+    db.exec(`reset role;set role authenticated;set test.actor='${id}'`);
+  const profile = {
+    name: "Industrial Test",
+    industry: "Metals",
+    city: "Pune",
+    state: "Maharashtra",
+    country: "India",
+    address: "Private address",
+    latitude: 18.51234,
+    longitude: 73.82345,
+    email: "user@example.org",
+    phone: "9876543210",
+    created_by: b,
+  };
+  const create = (p = profile) =>
+    one("select public.create_organization($1)", [p]);
+  const mine = () => one("select public.my_organization()");
+  await db.exec("set role anon");
+  await assert.rejects(create(), /permission denied/);
+  await as(a);
+  await assert.rejects(
+    create({ ...profile, latitude: 130 }),
+    /Invalid location/,
+  );
+  await assert.rejects(create({ ...profile, name: "" }), /constraint/);
+  assert.equal(await mine(), null);
+  const id = await create();
+  const company = await mine();
+  assert.equal(company.id, id);
+  assert.equal(company.longitude, profile.longitude);
+  assert.equal(company.latitude, profile.latitude);
+  assert.equal(await one("select created_by from organizations"), a);
+  await assert.rejects(create(), /Already a member/);
+  await assert.rejects(
+    rows("update organizations set created_by=$1", [b]),
+    /permission denied/,
+  );
+  await assert.rejects(
+    rows("update organization_members set role='admin'"),
+    /permission denied/,
+  );
+  const path = "organizations/" + id + "/logo.webp";
+  const upload = (key) =>
+    rows(
+      "insert into storage.objects values ('material-images',$1) on conflict(bucket_id,name) do update set name=excluded.name",
+      [key],
+    );
+  await upload(path);
+  await upload(path);
+  assert.equal(await one("select attach_company_logo()"), id);
+  await as(b);
+  assert.equal(await mine(), null);
+  await assert.rejects(
+    one("select update_organization($1)", [profile]),
+    /Owner required/,
+  );
+  await assert.rejects(upload(path), /row-level security/);
+  await assert.rejects(
+    upload("organizations/" + id + "/x.png"),
+    /row-level security/,
+  );
+  const second = await create();
+  assert.notEqual((await mine()).slug, company.slug);
+  await one("select update_organization($1)", [
+    {
+      ...profile,
+      id,
+      publish_contacts: true,
+      latitude: -23.4,
+      longitude: -123.4,
+    },
+  ]);
+  assert.equal((await mine()).longitude, -123.4);
+  assert.equal((await rows("select * from organizations")).length, 1);
+  await db.exec("reset role;set role anon");
+  await assert.rejects(
+    rows("select * from organizations"),
+    /permission denied/,
+  );
+  const view = await one("select public_company($1)", [id]);
+  assert.equal(view.email, "");
+  assert.equal(view.phone, "");
+  assert.ok(!("address" in view));
+  assert.equal(view.latitude, 18.5);
+  assert.equal(view.longitude, 73.8);
+  assert.equal(
+    (await one("select public_company($1)", [second])).email,
+    profile.email,
+  );
+  await db.exec(
+    "reset role;alter table organization_members add constraint fail_insert check(user_id<>'" +
+      c +
+      "')",
+  );
+  await as(c);
+  await assert.rejects(create(), /fail_insert/);
+  await db.exec("reset role");
+  assert.equal(Number(await one("select count(*) from organizations")), 2);
+  await t.test(
+    "Listing lifecycle, PostGIS, storage policies, conflicts and cleanup",
+    async () =>
+      (await import("./listing-workflow.mjs")).listingWorkflow({
+        db,
+        rows,
+        one,
+        as,
+        a,
+        b,
+        mine,
+      }),
+  );
+  await db.exec("reset role;delete from auth.sessions");
+  await as(a);
+  assert.equal(await mine(), null);
+  await assert.rejects(create(), /Verified session required/);
+});

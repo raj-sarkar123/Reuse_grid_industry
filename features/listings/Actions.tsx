@@ -1,0 +1,108 @@
+"use client";
+import { useRef, useState } from "react";
+import { statuses } from "./schema";
+export default function Actions({
+  item,
+}: {
+  item?: { id: string; title: string; version: number; status: string };
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function run(action: string) {
+    if (busy) return;
+    dialog.current?.close();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/listings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          target: item?.id,
+          expected: item?.version,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message);
+        setBusy(false);
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete("saved");
+      if (data.pending) url.searchParams.set("pending", "1");
+      else url.searchParams.delete("pending");
+      window.location.replace(url.href);
+    } catch {
+      setBusy(false);
+      setError("Unable to confirm the change. Refresh to check the listing.");
+    }
+  }
+  return (
+    <div className="grid gap-2 text-label-md">
+      {item ? (
+        <>
+          <div className="flex gap-3 items-center justify-between">
+            <label className="min-w-0">
+              Availability
+              <select
+                className="company-input mt-1 capitalize"
+                disabled={busy}
+                value={item.status}
+                onChange={(e) => run(e.target.value)}
+              >
+                {statuses.map((s) => (
+                  <option key={s} value={s}>
+                    {s === "available" && item.status !== "available"
+                      ? "Publish as available"
+                      : s}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="text-error mt-4"
+              disabled={busy}
+              onClick={() => dialog.current?.showModal()}
+            >
+              Delete
+            </button>
+          </div>
+          <dialog
+            ref={dialog}
+            className="m-auto max-w-sm w-[90vw] p-6 rounded-md backdrop:bg-black/50"
+            aria-label="Confirm deletion"
+          >
+            <h2 className="text-headline-sm">Delete listing?</h2>
+            <p className="my-4 break-words">
+              Permanently delete “{item.title}” and its photos? Choose Archived
+              instead to keep a private copy.
+            </p>
+            <div className="flex justify-end gap-5">
+              <button onClick={() => dialog.current?.close()}>Cancel</button>
+              <button className="text-error" onClick={() => run("delete")}>
+                Delete permanently
+              </button>
+            </div>
+          </dialog>
+        </>
+      ) : (
+        <button
+          className="underline text-primary"
+          disabled={busy}
+          onClick={() => run("cleanup")}
+        >
+          Retry photo cleanup
+        </button>
+      )}
+      {busy && <p role="status">Updating…</p>}
+      {error && (
+        <p className="text-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

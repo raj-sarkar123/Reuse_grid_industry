@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ReUseGrid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#D8F8E5',
+        'on-primary-container': '#003826',
+        'accent': '#38A879',
+        'on-accent': '#0B2419',
+        'navy': '#172B35',
+        'on-navy': '#FFFFFF',
+        'surface': '#F7F9F7',
+        'on-surface': '#1D2925',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1D2925',
+        'surface-subtle': '#EEF2ED',
+        'on-surface-subtle': '#1D2925',
+        'text-secondary': '#57615A',
+        'text-muted': '#78847E',
+        'border': '#E6ECE8',
+        'border-strong': '#BEC9C1',
+        'success': '#176B4D',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F8E5',
+        'on-success-container': '#003826',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.48px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-gutter-md lg:p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <a href="../landing/LandingPage.html" class="flex items-center gap-2.5">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#176B4D"></rect>
+          <path d="M8 9H15V16H8V9Z" stroke="#FFFFFF" stroke-width="1.75"></path>
+          <path d="M13 12H20V19H13V12Z" stroke="#38A879" stroke-width="1.75"></path>
+        </svg>
+        <span class="font-headline text-headline-sm text-on-surface">ReUseGrid</span>
+      </a>
+      <a href="../marketplace/MarketplaceDiscovery.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Browse Marketplace</a>
+    </header>
+
+    <main class="w-full max-w-md mx-auto my-12">
+      <div class="bg-surface-card border border-border rounded-md p-gutter-xl flex flex-col gap-6">
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-headline text-headline-md text-on-surface">Sign in to your company account</h1>
+          <p class="font-body text-body-md text-text-secondary">Access your unified buyer and seller workspace.</p>
+        </div>
+
+        <form action="../dashboard/CompanyDashboard.html" class="flex flex-col gap-4">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-text-muted pointer-events-none flex items-center">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </span>
+              <input type="email" required placeholder="procurement@bharatsteelworks.in" class="w-full rounded border border-border-strong bg-surface-card pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-text-muted pointer-events-none flex items-center">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </span>
+              <input type="password" required placeholder="Enter your password" autocomplete="current-password" class="w-full rounded border border-border-strong bg-surface-card pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </label>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-border-strong text-primary focus:ring-primary">
+              <span class="font-body text-body-sm text-on-surface">Remember me</span>
+            </label>
+            <a href="#forgot-password" class="font-label text-label-md text-primary hover:text-primary-dark">Forgot password?</a>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-dark transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-border text-center">
+          <p class="font-body text-body-md text-text-secondary">
+            New to ReUseGrid?
+            <a href="../register/RegisterPage.html" class="font-label text-label-lg text-primary hover:text-primary-dark ml-1">Register your company</a>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto text-center">
+      <p class="font-body text-body-sm text-text-secondary">ReUseGrid Global Industrial Material Exchange · Give Industrial Materials a Second Life.</p>
+    </footer>
+  </div>
+
+
+</body></html>

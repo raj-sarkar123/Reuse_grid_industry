@@ -1,0 +1,53 @@
+import { Building2 } from "lucide-react";
+import Link from "next/link";
+import { logoUrl, type PublicCompany } from "./schema";
+export function CompanyLogo({ company }: { company: PublicCompany }) {
+  const src = logoUrl(company);
+  return src ? (
+    <img
+      className="w-16 h-16 object-contain border border-border bg-white rounded shrink-0"
+      src={src}
+      alt={company.name + " logo"}
+    />
+  ) : (
+    <Building2
+      size={64}
+      className="p-3 bg-surface-subtle rounded text-primary shrink-0"
+    />
+  );
+}
+export default function Summary({
+  company,
+  owner = false,
+}: {
+  company: PublicCompany;
+  owner?: boolean;
+}) {
+  return (
+    <section className="bg-surface-card border border-border rounded-md p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="flex items-start gap-4 min-w-0">
+        <CompanyLogo company={company} />
+        <div className="flex flex-col gap-1 min-w-0 break-words">
+          <h1 className="text-headline-md">{company.name}</h1>
+          <p className="text-body-md text-text-secondary">
+            {company.industry} · {company.city}, {company.state},{" "}
+            {company.country}
+          </p>
+          {owner && (
+            <p className="font-mono text-mono-md text-primary">
+              HQ {company.latitude.toFixed(5)}, {company.longitude.toFixed(5)}
+            </p>
+          )}
+        </div>
+      </div>
+      {owner && (
+        <Link
+          href={"/companies/" + company.id}
+          className="shrink-0 border border-border-strong rounded py-2 px-4 text-label-lg hover:bg-surface-subtle"
+        >
+          View public profile
+        </Link>
+      )}
+    </section>
+  );
+}

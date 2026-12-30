@@ -1,0 +1,64 @@
+# ReUseGrid · Module 05
+
+Next.js 16 App Router, React, TypeScript, Tailwind CSS and Supabase Auth. Authentication uses React Hook Form and Zod, server-managed SSR cookies and optional local development limits. Production auth requires Upstash and trusted ingress configuration.
+
+## Start
+
+Use Node 22.15+ and npm. Run from the repository root.
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open [ReUseGrid](http://localhost:3000), [login](http://localhost:3000/login) or [registration](http://localhost:3000/signup). Public pages and validation work without credentials. Unconfigured auth submissions return a controlled error and protected routes redirect to login. Company profiles and headquarters use Supabase and MapLibre. The [marketplace](http://localhost:3000/marketplace) uses available Supabase listings. The global map remains a demonstration.
+
+## Marketplace setup
+
+If 0007 is installed, run only [0008_marketplace_exclude_own.sql](supabase/migrations/0008_marketplace_exclude_own.sql) in Supabase SQL Editor. Module 04 projects must first run [0007_marketplace.sql](supabase/migrations/0007_marketplace.sql). Signed-in companies see other suppliers in the marketplace and manage their own records in My Listings. Projects on earlier modules should first apply the missing migrations in numerical order.
+
+See [marketplace](docs/marketplace.md) for filters, product pages and verification, [search architecture](docs/search-architecture.md) for full-text indexes, limits and caching, and [SEO](docs/seo.md) for public URLs and metadata.
+
+## Material listings
+
+Open [My Listings](http://localhost:3000/listings) as a verified company owner to save drafts, publish, update availability and manage photos. Each listing requires a separately confirmed pickup pin. The exact pickup becomes public on publication.
+
+Read [material listings](docs/material-listings.md), [image storage and cleanup](docs/storage-management.md) and [pickup locations](docs/listing-geolocation.md) for deployment, quotas, permissions, recovery and tests.
+
+## Company setup
+
+Verified users without a company go to /onboarding/company. Owners edit at /company/profile and share /companies/[id]. Read the [company guide](docs/company-management.md) for the transaction, RLS, logo storage and tests. See [geolocation](docs/geolocation.md) for MapLibre, OpenFreeMap and server-side provider settings. Set GEOAPIFY_API_KEY for production searches. Development without a key uses Photon for occasional lookups only.
+
+## Configure authentication
+
+Follow [environment and database setup](docs/environment-setup.md) before using a real account. Copy `.env.local.example` to `.env.local` and provide the project URL, publishable key, site origin, server secret and production rate-limit settings. Keep private credentials outside version control.
+
+In Supabase SQL Editor, choose one installation path. No SQL runs at application startup.
+
+- Existing Module 03 database — run [0005](supabase/migrations/0005_material_listings.sql), [0006](supabase/migrations/0006_listing_storage.sql), [0007](supabase/migrations/0007_marketplace.sql), then [0008](supabase/migrations/0008_marketplace_exclude_own.sql).
+- Existing Module 02 database — apply [0003](supabase/migrations/0003_organizations.sql) and [0004](supabase/migrations/0004_company_logos.sql) before 0005 through 0008.
+- Fresh project — run [schema.sql](supabase/schema.sql), then [storage.sql](supabase/storage.sql).
+- Older installation — apply only missing migrations in numerical order. The seed file is still inactive.
+
+## Verification
+
+In a second terminal with Chrome installed, run
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
+
+The default test origin is http://localhost:3000. Set TEST_ORIGIN to the exact origin used by the dev server. Set TEST_BROWSER=msedge for Edge. Browser screenshots go to test-results/. See [authentication and live test instructions](docs/authentication.md) for the unconfigured server checks and optional two-account tests. Use npm start after a build with the dev server stopped.
+
+## Project map
+
+- app/ contains thin pages, the callback and JSON route handlers. proxy.ts handles session refresh, navigation redirects and CSP.
+- features/account/ contains the reusable Stitch account shell, form and shared validation. Existing preview features remain separate.
+- lib/auth/, lib/supabase/ and lib/security/ contain user guards, provider operations, recovery proof, session factories, redirects and rate limits.
+- components/, hooks/, types/, styles/ and public/ contain shared interface code, styles and assets.
+- supabase/ contains the baseline, migration history and SQL documentation.
+- tests/ contains validation, browser, security and optional live tests.
+- [Security architecture](docs/security.md) and [Stitch mapping](docs/stitch-reference-mapping.md) document the boundaries and original reference_ui/ exports.
+

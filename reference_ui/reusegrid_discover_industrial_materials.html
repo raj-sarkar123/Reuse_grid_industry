@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Industrial Materials — ReUseGrid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#176B4D',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#104B38',
+        'on-primary-dark': '#FFFFFF',
+        'primary-container': '#D8F8E5',
+        'on-primary-container': '#003826',
+        'accent': '#38A879',
+        'on-accent': '#0B2419',
+        'navy': '#172B35',
+        'on-navy': '#FFFFFF',
+        'surface': '#F7F9F7',
+        'on-surface': '#1D2925',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1D2925',
+        'surface-subtle': '#EEF2ED',
+        'on-surface-subtle': '#1D2925',
+        'text-secondary': '#57615A',
+        'text-muted': '#78847E',
+        'border': '#E6ECE8',
+        'border-strong': '#BEC9C1',
+        'success': '#176B4D',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F8E5',
+        'on-success-container': '#003826',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.48px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Public Navigation -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-border">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-4">
+        <a href="../landing/LandingPage.html" class="flex items-center gap-2.5 shrink-0">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="6" fill="#176B4D"></rect>
+            <path d="M8 9H15V16H8V9Z" stroke="#FFFFFF" stroke-width="1.75"></path>
+            <path d="M13 12H20V19H13V12Z" stroke="#38A879" stroke-width="1.75"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight">ReUseGrid</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+          <a href="../marketplace/MarketplaceDiscovery.html" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Marketplace</a>
+          <a href="../global-map/GlobalMaterialMap.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Explore Map</a>
+          <a href="../company-profile/CompanyProfile.html" class="font-label text-label-lg text-text-secondary hover:text-primary">Companies</a>
+          <a href="../landing/LandingPage.html#how-it-works" class="font-label text-label-lg text-text-secondary hover:text-primary">How It Works</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../login/LoginPage.html" class="hidden sm:inline-flex font-label text-label-lg text-on-surface hover:text-primary px-3 py-2">Login</a>
+          <a href="../register/RegisterPage.html" class="hidden sm:inline-flex font-label text-label-lg text-on-surface border border-border-strong bg-surface-card hover:bg-surface-subtle rounded px-3.5 py-2">Register</a>
+          <a href="../create-listing/CreateMaterialListing.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-dark font-label text-label-lg">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>List a Material</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-6">
+      <!-- Page Heading + Large Search Bar -->
+      <section class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Discover Industrial Materials</h1>
+            <p class="font-body text-body-md text-text-secondary">Source surplus metals, polymers, textiles, and industrial by-products by pickup location.</p>
+          </div>
+          <a href="../global-map/GlobalMaterialMap.html" class="inline-flex items-center gap-2 px-4 py-2 rounded border border-border-strong bg-surface-card hover:bg-surface-subtle font-label text-label-lg text-on-surface">
+            <i data-lucide="map" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            <span>Open Global Map</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1 flex items-center">
+            <span aria-hidden="true" class="absolute left-4 text-text-muted pointer-events-none">
+              <i data-lucide="search" class="w-5 h-5"></i>
+            </span>
+            <input id="market-search" type="search" oninput="filterCards()" placeholder="Search by material name, grade, polymer, or company..." class="w-full rounded border border-border-strong bg-surface-card pl-11 pr-4 py-3 text-body-lg text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <select class="rounded border border-border-strong bg-surface-card px-4 py-3 font-label text-label-lg text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option>Sort: Relevance</option>
+            <option>Sort: Newest Listed</option>
+            <option>Sort: Price Low to High</option>
+            <option>Sort: Highest Quantity</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Filter Rail + Responsive Product Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left-hand Filter Panel -->
+        <aside class="lg:col-span-3 bg-surface-card border border-border rounded-md p-gutter-lg flex flex-col gap-5">
+          <div class="flex items-center justify-between border-b border-border pb-3">
+            <h2 class="font-headline text-headline-sm text-on-surface">Filters</h2>
+            <button type="button" onclick="resetFilters()" class="font-label text-label-md text-primary hover:text-primary-dark">Reset all</button>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Category</span>
+            <select id="filter-category" onchange="filterCards()" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 text-body-md text-on-surface">
+              <option value="all">All Categories</option>
+              <option value="Metal and Scrap">Metal and Scrap</option>
+              <option value="Plastic and Polymer">Plastic and Polymer</option>
+              <option value="Textile and Fabric">Textile and Fabric</option>
+              <option value="Wood and Timber">Wood and Timber</option>
+              <option value="Rubber">Rubber</option>
+              <option value="Glass">Glass</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Country</span>
+            <select id="filter-country" onchange="filterCards()" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 text-body-md text-on-surface">
+              <option value="all">All Countries</option>
+              <option value="India">India</option>
+              <option value="Sweden">Sweden</option>
+              <option value="Netherlands">Netherlands</option>
+              <option value="Japan">Japan</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">City</span>
+            <input type="text" placeholder="e.g., Pune, Gothenburg" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 text-body-md text-on-surface placeholder:text-text-muted">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Minimum Quantity (MT)</span>
+            <input type="number" placeholder="e.g., 5" class="w-full rounded border border-border-strong bg-surface-card px-3 py-2 font-mono text-mono-md text-on-surface">
+          </label>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Price Range (USD)</span>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" placeholder="Min" class="w-full rounded border border-border-strong bg-surface-card px-2.5 py-2 font-mono text-mono-md text-on-surface">
+              <input type="number" placeholder="Max" class="w-full rounded border border-border-strong bg-surface-card px-2.5 py-2 font-mono text-mono-md text-on-surface">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-on-surface">Material Condition</span>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm text-primary"><span class="font-body text-body-sm">Virgin Surplus</span></label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm text-primary"><span class="font-body text-body-sm">Clean Offcuts</span></label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm text-primary"><span class="font-body text-body-sm">Sorted Regrind</span></label>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-on-surface">Availability</span>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm text-primary"><span class="font-body text-body-sm">Available</span></label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" class="rounded-sm text-primary"><span class="font-body text-body-sm">Reserved</span></label>
+          </div>
+        </aside>
+
+        <!-- Product Grid -->
+        <section class="lg:col-span-9 flex flex-col gap-6">
+          <div class="flex items-center justify-between">
+            <p id="results-count" class="font-body text-body-md text-text-secondary">Showing <span class="font-semibold text-on-surface tabular-nums">6</span> verified surplus listings</p>
+            <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO CATALOG</span>
+          </div>
+
+          <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Card 1 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Metal and Scrap" data-country="India" data-title="304L Stainless Steel Sheet Offcuts Bharat Steelworks" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVp78uCOf2jNkLXOl3QcRGLRJKdnjW385DnHMrpe2s_owb2LJR2AtokT7HFjR7dsUUKPJCzAg_FOMU2CYsNQm9AaXup8qxHAFMQqr9QvJxOoPJA-DCRMZ7JvSiXKi83KrWTchMLJ1JHhNEAaKqHH5SSE0bPQHCmb0lspNqnY4mXolRmVlf0TmsOgcKKYXjvuYztYkVmOgXuUCmx7x6IgdsJKtawcRtsyMZREl0g_k_RtQ6BkpCHEC2ZDLaOQ" alt="304L Stainless Steel Sheet Offcuts" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Metal and Scrap</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">304L Stainless Steel Sheet Offcuts</h3>
+                <p class="font-body text-body-sm text-text-secondary">Pune, India · Bharat Steelworks</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">18.5 MT</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$1,420 / MT · Negotiable</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 2 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Plastic and Polymer" data-country="Sweden" data-title="Natural HDPE Blow-Molding Regrind NordicPolymers" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrABEBSiPvWsos9Z91s4LNcGYpOKibZPG0GV7D6SrCWbCcZSdJuCNc4LHmtow1IgK0A3oyYH-pmIUPK33ybuyzuMQhF7glD5ZQoc7k-aVfv-K-8Kb4EZxeXH1FU9_yXtE3bzvShi-CQ3rXudY3r89uVtbG4IkUGRgXWPgOiRUWCZgds5gGjjAUNW66BL2AJO4JXrDpBea8qhHB40CnJx6g3PvhCThIhrysZGv4NTMlW9lNV0BdCZI6XQzAHyeyBrGQ" alt="Natural HDPE Blow-Molding Regrind" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Plastic and Polymer</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">Natural HDPE Blow-Molding Regrind</h3>
+                <p class="font-body text-body-sm text-text-secondary">Gothenburg, Sweden · NordicPolymers AB</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">24.0 MT</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$890 / MT · Fixed</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 3 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Textile and Fabric" data-country="India" data-title="Unbleached 420 GSM Cotton Canvas Rolls Surat Loom" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyWti4L9Lpt_pvhlm_Nvjmdblsb9eoUIUZrTl1MqyrUjS7H_-NDNarmjqBIoEMYWW808XFAL0dYXu0uHQetk5RDdUiPgzM4e5253C7CJzyVT-wrPD7vs5wEbPpQzd3O2-QUNXdhtZHURlJCCHO1yza1ejxc2asS8mV1z4vUcNUOKOPs9CZLKnnUPR3UpjtqYZ6PUqo2KdZiiitikMSEXtpzutmSgwqJ5CMAAOnmgS5J49oMlhwgWqCXBQ2RI0USw" alt="Unbleached 420 GSM Cotton Canvas Rolls" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Textile and Fabric</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">Unbleached 420 GSM Cotton Canvas Rolls</h3>
+                <p class="font-body text-body-sm text-text-secondary">Surat, India · Tapi Technical Textiles</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">6,400 m</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$2.80 / m · Negotiable</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 4 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Wood and Timber" data-country="Netherlands" data-title="18mm Baltic Birch Plywood Offcuts NordHolz" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="../../images/wood_timber_pallets.jpg" alt="18mm Baltic Birch Plywood Offcuts" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Wood and Timber</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">18mm Baltic Birch Plywood Offcuts</h3>
+                <p class="font-body text-body-sm text-text-secondary">Rotterdam, Netherlands · NordHolz BV</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">12.0 m³</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$340 / m³ · Fixed</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 5 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Rubber" data-country="India" data-title="Vulcanized EPDM Sheet Trim Rolls Deccan Elastomers" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCESmI1RL3edjKuwi2h4juX3CBUK_TButXeNpqeAzq8n5bH9HPXGbUYiyfK8ZroYj1X_GBhMt3zY6Gp7ySvRB9CcmvBFIblFKRFVNni6ChBWza8KMNOAEK3BkOOTKOpvuivrrkyHRrnDktY7s_p2R9jAydFztzt0isY9lHNOI54Wmn2skILu36ISQEKgBOYT8Gnp-vqBEM28teOHV1YaOv58hFsbH1x-c3IlhH8ff6Ga572v4HHrv0Q2Gxp3Q" alt="Vulcanized EPDM Sheet Trim Rolls" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Reserved</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Rubber</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">Vulcanized EPDM Sheet Trim Rolls</h3>
+                <p class="font-body text-body-sm text-text-secondary">Chennai, India · Deccan Elastomers</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">7.8 MT</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$760 / MT · Negotiable</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 6 -->
+            <a href="../material-detail/MaterialDetail.html" data-cat="Glass" data-country="Japan" data-title="Sorted Clear Float Glass Cullet Kansai Glassworks" class="material-card group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAqjduE1i1ZzNh2mJT-9b9GYT1HGztzgiWIklIWObZqE1YUsCfsLMJF-9Z2Zjm1oTosegT9_g6ugTqA2ZRJjpV7aDPJW6OfijNANa7OpI_3kSr_kIGa3iTPqN0qXiyRFttjsQispkrF8BF-yYLpsYztxSij4RTKwpiM-aR8SFOL0GEXsxI0UnjM7TfvocaSSsebDnjy1ElnFLlfNNZ0WqOvYPUT8tilJIGJsyuxg2z78Q3ZIFA9ilGNt04QYg" alt="Sorted Clear Float Glass Cullet" class="w-full h-44 object-cover">
+                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                  <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-navy text-on-navy font-label text-label-sm">DEMO</span>
+                </div>
+              </div>
+              <div class="p-4 flex flex-col gap-2 flex-1">
+                <span class="font-label text-label-sm text-primary">Glass</span>
+                <h3 class="font-title text-title-md text-on-surface group-hover:text-primary">Sorted Clear Float Glass Cullet</h3>
+                <p class="font-body text-body-sm text-text-secondary">Osaka, Japan · Kansai Glassworks Co.</p>
+                <div class="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums">42.0 MT</span>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">$95 / MT · Fixed</span>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Empty State (hidden unless 0 results) -->
+          <div id="empty-state" hidden class="bg-surface-card border border-border rounded-md p-12 text-center flex flex-col items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-surface-subtle text-text-secondary flex items-center justify-center">
+              <i data-lucide="package-search" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">No materials found</h3>
+            <p class="font-body text-body-md text-text-secondary max-w-md">No industrial material listings match your current search or filter criteria. Clear filters to view all global lots.</p>
+            <button type="button" onclick="resetFilters()" class="mt-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-dark font-label text-label-lg">Clear All Filters</button>
+          </div>
+
+          <!-- Pagination -->
+          <nav aria-label="Pagination" class="pt-4 border-t border-border flex items-center justify-between">
+            <span class="font-body text-body-sm text-text-secondary">Page 1 of 12</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" disabled class="px-3 py-1.5 rounded border border-border bg-surface text-text-muted font-label text-label-md cursor-not-allowed">Previous</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">1</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-border bg-surface-card hover:bg-surface-subtle font-label text-label-md text-on-surface">2</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-border bg-surface-card hover:bg-surface-subtle font-label text-label-md text-on-surface">3</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-border bg-surface-card hover:bg-surface-subtle font-label text-label-md text-on-surface">Next</button>
+            </div>
+          </nav>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterCards() {
+      const q = document.getElementById('market-search').value.toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const country = document.getElementById('filter-country').value;
+      const cards = document.querySelectorAll('.material-card');
+      let visible = 0;
+      cards.forEach(card => {
+        const matchQ = !q || card.dataset.title.toLowerCase().includes(q);
+        const matchCat = cat === 'all' || card.dataset.cat === cat;
+        const matchC = country === 'all' || card.dataset.country === country;
+        const show = matchQ && matchCat && matchC;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      document.getElementById('results-count').innerHTML = `Showing <span class="font-semibold text-on-surface tabular-nums">${visible}</span> verified surplus listings`;
+      const empty = document.getElementById('empty-state');
+      if (visible === 0) empty.removeAttribute('hidden'); else empty.setAttribute('hidden', '');
+    }
+    function resetFilters() {
+      document.getElementById('market-search').value = '';
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-country').value = 'all';
+      filterCards();
+    }
+  </script>
+
+
+</body></html>
