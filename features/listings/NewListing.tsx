@@ -61,7 +61,8 @@ export default function ListingForm({
   photon: boolean;
 }) {
   const {
-    register,setValue,
+    register,
+    setValue,
     watch,
     handleSubmit,
     formState: { isSubmitting },
@@ -78,7 +79,8 @@ export default function ListingForm({
       currency: l?.currency ?? "INR",
       pricing_type: l?.pricing_type ?? "fixed",
       status: l?.status ?? "draft",
-      map_visibility:l?.map_visibility??"hidden",pickup_country: l?.pickup_country ?? "",
+      map_visibility: l?.map_visibility ?? "hidden",
+      pickup_country: l?.pickup_country ?? "",
       pickup_state: l?.pickup_state ?? "",
       pickup_city: l?.pickup_city ?? "",
     },
@@ -296,19 +298,47 @@ export default function ListingForm({
             pickup
             photon={photon}
             initial={initial}
-            onConfirm={p=>{confirm(p);setValue("map_visibility","hidden")}}
+            onConfirm={(p) => {
+              confirm(p);
+              setValue("map_visibility", "hidden");
+            }}
             manualAddress={address}
             error={errors.location ?? ""}
           />
-<Panel title="Public pickup location">
- <p className="text-body-sm text-text-secondary">City, state and country are visible on available listings. Choose whether to share a pin on the product page and global map. Changing the pickup pin resets this choice.</p>
- <label className="text-label-lg">Map visibility<select className="company-input mt-2" {...register("map_visibility")}>
- <option value="hidden">Keep coordinates private</option>
- <option value="approximate">Share an approximate pin (rounded to 0.1°)</option>
- <option value="exact">I authorize sharing the exact pickup pin publicly</option>
- </select></label>
- {point&&watch("map_visibility")!=="hidden"&&<p>Public pin · {[point.latitude,point.longitude].map(x=>watch("map_visibility")==="exact"?x:Math.sign(x)*Math.round(Math.abs(x)*10)/10).join(", ")}</p>}
- </Panel>
+          <Panel title="Public pickup location">
+            <p className="text-body-sm text-text-secondary">
+              City, state and country are visible on available listings. Choose
+              whether to share a pin on the product page and global map.
+              Changing the pickup pin resets this choice.
+            </p>
+            <label className="text-label-lg">
+              Map visibility
+              <select
+                className="company-input mt-2"
+                {...register("map_visibility")}
+              >
+                <option value="hidden">Keep coordinates private</option>
+                <option value="approximate">
+                  Share an approximate pin (rounded to 0.1°)
+                </option>
+                <option value="exact">
+                  I authorize sharing the exact pickup pin publicly
+                </option>
+              </select>
+            </label>
+            {point && watch("map_visibility") !== "hidden" && (
+              <p>
+                Public pin ·{" "}
+                {[point.latitude, point.longitude]
+                  .map((x) =>
+                    watch("map_visibility") === "exact"
+                      ? x
+                      : (Math.sign(x) * Math.round(Math.abs(x) * 10)) / 10,
+                  )
+                  .join(", ")}
+              </p>
+            )}
+          </Panel>
           {errors.form && (
             <p role="alert" data-listing-error className="text-error">
               {errors.form}

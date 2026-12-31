@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { units, currencies } from "@/features/listings/schema";
+import { units, currencies, pricing } from "@/features/listings/schema";
 import {
   labels,
   sorts,
@@ -195,6 +195,17 @@ export default function Controls({
             "All categories",
           )}
           {select("condition", "Condition", labels, "Any condition")}
+          {select(
+            "pricing",
+            "Pricing type",
+            Object.fromEntries(
+              pricing.map((v) => [
+                v,
+                v === "contact" ? "Contact for price" : v,
+              ]),
+            ),
+            "Any pricing type",
+          )}
           <fieldset className="grid gap-2 min-w-0">
             <legend className="text-label-md mb-1">Pickup location</legend>
             {(["country", "state", "city"] as const).map((name) => (

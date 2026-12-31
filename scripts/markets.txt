@@ -1,0 +1,41 @@
+# ISO | country | lots | fictional name | currency | local price scale | weighted photo IDs | city,region,lat,lon (first city also HQ)
+IND|India|174|Kavora Circular Works|INR|83|5 6 6 13 13 14 2 1 3 4 8 7|Pune,Maharashtra,18.63,73.81;Surat,Gujarat,21.18,72.88;Ludhiana,Punjab,30.88,75.91;Coimbatore,Tamil Nadu,11.04,77.03;Indore,Madhya Pradesh,22.69,75.87
+CHN|China|163|Lanwei Loop Supply|USD|1|2 2 1 3 4 4 16 9 10 6|Suzhou,Jiangsu,31.32,120.68;Wuhan,Hubei,30.51,114.21;Chengdu,Sichuan,30.72,104.15;Zhengzhou,Henan,34.72,113.74
+USA|United States|152|Forgevale Surplus|USD|1|2 2 1 4 3 7 8 9 10 16 11|Detroit,Michigan,42.38,-83.14;Dallas,Texas,32.82,-96.88;Columbus,Ohio,39.96,-83.09;Atlanta,Georgia,33.72,-84.44;Fresno,California,36.69,-119.76
+DEU|Germany|128|Werkhain Materialkreis|EUR|0.92|2 2 1 1 3 4 9 10 7 16|Dortmund,North Rhine-Westphalia,51.54,7.42;Stuttgart,Baden-Württemberg,48.83,9.16;Leipzig,Saxony,51.4,12.36;Nuremberg,Bavaria,49.41,11.07
+JPN|Japan|116|Soraori Recovery|JPY|148|1 1 2 2 3 4 16 9|Toyota,Aichi,35.06,137.15;Saitama,Saitama,35.94,139.62;Kyoto,Kyoto,34.96,135.75
+GBR|United Kingdom|101|Brindlewick Reuse|GBP|0.78|9 10 2 6 4 11 12 15|Birmingham,West Midlands,52.5,-1.86;Leeds,West Yorkshire,53.77,-1.51;Manchester,Greater Manchester,53.47,-2.31
+BRA|Brazil|98|Valeora Materiais|USD|1|13 14 7 7 8 2 9 10 11|Campinas,São Paulo,-22.95,-47.12;Curitiba,Paraná,-25.49,-49.32;Goiânia,Goiás,-16.65,-49.29
+IDN|Indonesia|92|Rimbala Exchange|USD|1|13 13 5 6 4 7 8|Bandung,West Java,-6.94,107.58;Surakarta,Central Java,-7.57,110.78;Malang,East Java,-7.94,112.65
+TUR|Turkey|88|Dokurim Materials|USD|1|5 6 5 2 1 3 12 15|Bursa,Bursa,40.23,28.98;Konya,Konya,37.93,32.55;Kayseri,Kayseri,38.73,35.38
+KOR|South Korea|80|Hanuri Rework|USD|1|1 2 3 4 16 11|Daegu,Daegu,35.84,128.5;Daejeon,Daejeon,36.41,127.41;Suwon,Gyeonggi,37.26,127.05
+FRA|France|49|Vallonix Ressources|EUR|0.92|12 2 9 7 16|Lyon,Auvergne-Rhône-Alpes,45.73,4.93;Toulouse,Occitanie,43.64,1.4
+ITA|Italy|47|Filovera Recupero|EUR|0.92|6 5 12 15 2|Prato,Tuscany,43.86,11.07;Turin,Piedmont,45.03,7.63
+ESP|Spain|45|Cobrevia Reuso|EUR|0.92|15 12 4 1 9|Zaragoza,Aragon,41.66,-0.96;Madrid,Madrid,40.35,-3.68
+NLD|Netherlands|43|Kratveld Returnables|EUR|0.92|16 16 9 3 4 10|Eindhoven,North Brabant,51.46,5.43;Tilburg,North Brabant,51.6,5.02
+POL|Poland|41|Sosnivo Supply|EUR|0.92|7 8 2 1 9 10|Łódź,Łódź,51.74,19.4;Poznań,Greater Poland,52.4,17.01
+VNM|Vietnam|39|Luafern Exchange|USD|1|13 5 6 7 4|Hanoi,Hanoi,21.09,105.77;Biên Hòa,Đồng Nai,10.92,106.86
+THA|Thailand|38|Siamora Reclaim|USD|1|13 11 11 4 16|Nakhon Ratchasima,Nakhon Ratchasima,15,102.07;Chiang Mai,Chiang Mai,18.76,99.04
+MYS|Malaysia|36|Merantiq Resources|USD|1|11 7 8 4 3|Shah Alam,Selangor,3.06,101.55;Ipoh,Perak,4.62,101.1
+MEX|Mexico|35|Tallerio Circular|USD|1|2 1 4 16 5 12|Monterrey,Nuevo León,25.73,-100.28;León,Guanajuato,21.09,-101.63
+AUS|Australia|33|Wattlebend Recovery|AUD|1.52|2 7 14 11 15|Melbourne,Victoria,-37.68,144.95;Toowoomba,Queensland,-27.54,151.91
+CAN|Canada|31|Sprucehaven Stock|CAD|1.36|7 7 8 2 9 14|Edmonton,Alberta,53.56,-113.62;Winnipeg,Manitoba,49.94,-97.19
+ZAF|South Africa|29|Veldora Salvage|USD|1|2 1 11 12 15|Johannesburg,Gauteng,-26.23,28.04;Pretoria,Gauteng,-25.75,28.3
+EGY|Egypt|27|Nilora Textile Loop|USD|1|6 6 5 13 4|Cairo,Cairo,30.06,31.36
+ARE|United Arab Emirates|25|Dunewell Surplus|AED|3.67|2 1 16 15 12|Al Ain,Abu Dhabi,24.17,55.75
+SWE|Sweden|23|Granvika Timber|EUR|0.92|7 8 10 9 2|Örebro,Örebro,59.28,15.15
+CZE|Czechia|21|Moravelo Recovery|EUR|0.92|12 2 3 11|Brno,South Moravia,49.16,16.64
+ARG|Argentina|19|Pampaluz Reuso|USD|1|14 14 2 9 16|Córdoba,Córdoba,-31.45,-64.15
+BEL|Belgium|18|Weftra Reuse|EUR|0.92|6 4 9 12|Liège,Wallonia,50.63,5.57
+BGD|Bangladesh|14|Threadbari Surplus|USD|1|5 6 6 13|Gazipur,Dhaka,23.99,90.4
+LKA|Sri Lanka|12|Loomtara Resources|USD|1|6 11 13|Kandy,Central,7.29,80.64
+PHL|Philippines|11|Palayvia Exchange|USD|1|13 16 9|Angeles,Pampanga,15.15,120.59
+PRT|Portugal|10|Linhaverde Recovery|EUR|0.92|6 7 12|Braga,Braga,41.56,-8.45
+MAR|Morocco|9|Atlasora Materials|USD|1|6 15 5|Marrakesh,Marrakesh-Safi,31.66,-8.04
+KEN|Kenya|8|Riftstrand Reuse|USD|1|4 9 16|Nairobi,Nairobi,-1.31,36.86
+CHL|Chile|7|Andevia Metals|USD|1|1 1 7|Santiago,Metropolitan,-33.48,-70.73
+NZL|New Zealand|6|Fernridge Returns|USD|1|7 8 16|Hamilton,Waikato,-37.79,175.24
+GHA|Ghana|5|Kentevale Resources|USD|1|4 9 8|Kumasi,Ashanti,6.68,-1.61
+NPL|Nepal|4|Hillweave Reuse|USD|1|6 9 15|Kathmandu,Bagmati,27.71,85.33
+PER|Peru|3|Quipora Fabrics|USD|1|6 5|Arequipa,Arequipa,-16.4,-71.55
+RWA|Rwanda|2|Kivora Returnables|USD|1|16 9|Kigali,Kigali,-1.96,30.13

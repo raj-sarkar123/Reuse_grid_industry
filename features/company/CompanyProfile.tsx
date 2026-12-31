@@ -1,4 +1,5 @@
 "use client";
+import LogoImage from "@/components/LogoImage";
 import { useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
@@ -67,7 +68,7 @@ function LogoInput({
   return (
     <div className="flex items-center gap-4">
       {src ? (
-        <img
+        <LogoImage
           src={src}
           className="w-14 h-14 object-contain rounded border border-border"
           alt="Company logo"
@@ -80,7 +81,7 @@ function LogoInput({
       )}
       <div className="min-w-0">
         <label className="text-label-md">
-          Company logo
+          Company logo{!src&&<span className="block text-body-sm text-text-secondary">No logo yet. Upload an optional image to replace the building icon.</span>}
           <input
             type="file"
             className="block my-2 text-body-sm max-w-full file:bg-white file:border file:border-border-strong file:rounded file:px-3 file:py-1.5 file:mr-2"

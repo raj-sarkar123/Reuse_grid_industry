@@ -1,7 +1,8 @@
 import { z } from "zod";
 import {
   conditions,
-  currencies,pricing,
+  currencies,
+  pricing,
   units,
   type Fields,
 } from "../listings/schema.ts";
@@ -32,7 +33,8 @@ const decimal = z
   .refine((v) => Number(v) <= 999999999999);
 export const query = z
   .strictObject({
-    pricing:z.enum(pricing).optional(),q: term.optional(),
+    pricing: z.enum(pricing).optional(),
+    q: term.optional(),
     category: z.uuid().optional(),
     country: term.optional(),
     state: term.optional(),

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Map as GLMap, Marker } from "maplibre-gl";
-import {mapOptions} from "@/features/map/provider";
+import { mapOptions } from "@/features/map/provider";
 import { mapPair, type Point } from "./schema";
 export default function MapCanvas({
   pickup = false,

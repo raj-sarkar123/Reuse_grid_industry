@@ -1,3 +1,4 @@
+import LogoImage from "@/components/LogoImage";
 import Logout from "./Logout";
 import { cookies } from "next/headers";
 import { isSession } from "@/lib/supabase/session";
@@ -51,7 +52,8 @@ export default async function Navigation({
           <Brand />
           {!company &&
             active !== "/onboarding/company" &&
-            !map && active !== "/marketplace" &&
+            !map &&
+            active !== "/marketplace" &&
             active !== "/materials" &&
             active !== "/companies" && (
               <span
@@ -81,16 +83,14 @@ export default async function Navigation({
         </nav>
         <div className="flex items-center gap-3">
           {member ? (
-            <button
-              disabled
-              aria-label="Notifications"
+            <Link
+              href="/dashboard#activity"
+              prefetch={false}
+              aria-label="Recent activity"
               className="hidden sm:grid relative place-items-center w-10 h-10 rounded border border-border"
             >
               <Bell size={16} />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-on-primary text-label-sm">
-                2
-              </span>
-            </button>
+            </Link>
           ) : map ? null : (
             <>
               <Link
@@ -120,7 +120,7 @@ export default async function Navigation({
               className="hidden 2xl:flex items-center gap-2 pl-2 border-l border-border text-label-md"
             >
               {image && (
-                <img
+                <LogoImage
                   src={image}
                   alt=""
                   className="w-8 h-8 rounded-sm border border-border object-cover"

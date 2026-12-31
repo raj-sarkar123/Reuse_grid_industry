@@ -30,56 +30,10 @@ textarea {
   }
 }
 
-.map-canvas {
-  position: relative;
-  height: 520px;
-  margin-top: 94px;
-  background: #dce7e4;
-}
-@media (min-width: 1024px) {
-  .map-canvas {
-    position: absolute;
-    inset: 0 380px 0 -6%;
-    margin: 0;
-    height: auto;
-  }
-}
-@media (max-width: 1023px) {
-  #map-preview-panel {
-    order: 1;
-  }
-  main:has(.map-canvas) > aside:first-of-type {
-    order: 2;
-    margin-top: 0;
-  }
-  #pin-osaka {
-    left: 80% !important;
-  }
-  #pin-surat {
-    top: 39% !important;
-  }
-  #pin-chennai {
-    top: 56% !important;
-  }
-  #pin-rotterdam {
-    top: 26% !important;
-  }
-}
 .bg-navy.text-label-sm {
   flex-shrink: 0;
   white-space: nowrap;
 }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  #pin-rotterdam {
-    left: 60% !important;
-    top: 25% !important;
-  }
-  #pin-gothenburg {
-    left: 64% !important;
-    top: 19% !important;
-  }
-}
-
 @layer components {
   .company-shell {
     @apply flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-8;

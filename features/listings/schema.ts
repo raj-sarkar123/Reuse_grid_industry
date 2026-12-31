@@ -75,7 +75,10 @@ export const fields = z
     pickup_city: place,
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
-    confirmed: z.literal(true),map_visibility:z.enum(["hidden","approximate","exact"]).default("hidden"),
+    confirmed: z.literal(true),
+    map_visibility: z
+      .enum(["hidden", "approximate", "exact"])
+      .default("hidden"),
   })
   .refine((p) => (p.price === null) === (p.pricing_type === "contact"), {
     path: ["price"],

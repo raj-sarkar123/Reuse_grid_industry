@@ -1,3 +1,4 @@
+import {StatePanel} from "@/components/StatePanel";
 import { MapPreview } from "@/features/company/LocationPicker";
 import Gallery from "@/features/listings/Gallery";
 import { labels } from "@/features/marketplace/query";
@@ -114,9 +115,35 @@ export default function ProductDetail({ item }: { item: Listing }) {
             <p>
               {item.pickup_city}, {item.pickup_state}, {item.pickup_country}
             </p>
-{item.map_visibility && item.map_visibility!=="hidden"&&item.latitude!=null&&item.longitude!=null?<><MapPreview pickup point={{latitude:item.latitude,longitude:item.longitude}}/>
- <p className="text-body-sm">{item.status==="available"&&item.map_visibility==="approximate"?"Approximate pickup area":"Pickup pin"} · {item.latitude}, {item.longitude}</p>
- {item.status==="available"&&<Link prefetch={false} className="company-button self-start" href={"/explore?material="+encodeURIComponent(item.slug)}>View on Global Map</Link>}</>:<p className="text-body-sm">The seller keeps the pickup pin private.</p>}
+            {item.map_visibility &&
+            item.map_visibility !== "hidden" &&
+            item.latitude != null &&
+            item.longitude != null ? (
+              <>
+                <MapPreview
+                  pickup
+                  point={{ latitude: item.latitude, longitude: item.longitude }}
+                />
+                <p className="text-body-sm">
+                  {item.status === "available" &&
+                  item.map_visibility === "approximate"
+                    ? "Approximate pickup area"
+                    : "Pickup pin"}{" "}
+                  · {item.latitude}, {item.longitude}
+                </p>
+                {item.status === "available" && (
+                  <Link
+                    prefetch={false}
+                    className="company-button self-start"
+                    href={"/explore?material=" + encodeURIComponent(item.slug)}
+                  >
+                    View on Global Map
+                  </Link>
+                )}
+              </>
+            ) : (
+              <StatePanel title="No public pickup pin">The seller keeps the pickup pin private. Use the city and region above to plan your search.</StatePanel>
+            )}
           </section>
         </div>
       </main>

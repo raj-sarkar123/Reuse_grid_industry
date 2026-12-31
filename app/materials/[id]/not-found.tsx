@@ -1,8 +1,9 @@
+import {PackageSearch} from "lucide-react";
 import Link from "next/link";
 export default function Missing() {
   return (
     <main className="company-shell">
-      <h1 className="text-headline-lg">
+      <PackageSearch aria-hidden className="text-primary"/><h1 className="text-headline-lg">
         Material not found or no longer available
       </h1>
       <p>

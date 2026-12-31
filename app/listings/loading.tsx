@@ -1,7 +1,2 @@
-export default function Loading() {
-  return (
-    <main className="company-shell" role="status">
-      Loading materials…
-    </main>
-  );
-}
+import {LoadingCards} from "@/components/StatePanel";
+export default function Loading(){return <LoadingCards label="Loading materials…"/>}

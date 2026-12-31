@@ -59,6 +59,7 @@ export const profileSchema = z.strictObject({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 const record = {
+ is_demo:z.boolean().optional(),
   id: z.uuid(),
   logo_path: z.string().nullable(),
   updated_at: z.string(),
@@ -80,25 +81,35 @@ export function logoUrl(company: PublicCompany) {
         encodeURIComponent(company.updated_at)
     : null;
 }
+export function profileProgress(company: Company) {
+  const fields = {
+    "company name": company.name,
+    industry: company.industry,
+    "street address": company.address,
+    city: company.city,
+    state: company.state,
+    country: company.country,
+    "headquarters location":
+      Number.isFinite(company.longitude) && Number.isFinite(company.latitude),
+    website: company.website,
+    "business email": company.email,
+    description: company.description,
+    phone: company.phone,
+    logo: company.logo_path,
+  };
+  const entries = Object.entries(fields);
+  const missing = entries
+    .filter(([, value]) => (typeof value === "string" ? !value.trim() : !value))
+    .map(([label]) => label);
+  return {
+    missing,
+    percent: Math.round(
+      (100 * (entries.length - missing.length)) / entries.length,
+    ),
+  };
+}
 export function completion(company: Company) {
-  return Math.round(
-    (100 *
-      [
-        company.name,
-        company.industry,
-        company.address,
-        company.city,
-        company.state,
-        company.country,
-        Number.isFinite(company.longitude) && Number.isFinite(company.latitude),
-        company.website,
-        company.email,
-        company.description,
-        company.phone,
-        company.logo_path,
-      ].filter(Boolean).length) /
-      12,
-  );
+  return profileProgress(company).percent;
 }
 export const placeSchema = coordinates.extend({
   address: z.string().max(1000),

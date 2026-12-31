@@ -85,6 +85,15 @@ declare
  result jsonb;
 begin
  if mapped then
+   if jsonb_typeof(filters) is distinct from 'object' or octet_length(filters::text)>4096 then
+     raise exception 'Invalid filters' using errcode='22023'; end if;
+   if exists(select 1 from jsonb_each(filters) x where
+      case when x.key in ('minPrice','maxPrice','minQty','maxQty') then
+        jsonb_typeof(x.value) not in ('number','string') or (filters->>x.key) !~ '^[0-9]{1,12}([.][0-9]{1,4})?$'
+      else jsonb_typeof(x.value)<>'string' or length(btrim(filters->>x.key)) not between 1 and 100 end)
+     or filters->>'unit' not in ('kg','tonnes','litres','pieces','cubic metres','units','metres','pallets')
+     or filters->>'condition' not in ('unused','offcuts','regrind','used','other') then
+     raise exception 'Invalid filters' using errcode='22023'; end if;
    if west is null or south is null or east is null or north is null or cap is null
      or not (west between -180 and 180 and east between -180 and 180 and south>=-90 and north<=90 and north>south)
      or west=east or (west=180 and east=-180) or cap not between 1 and 500

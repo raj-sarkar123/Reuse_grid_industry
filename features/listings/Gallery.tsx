@@ -1,4 +1,5 @@
 "use client";
+import {StatePanel} from "@/components/StatePanel";
 import Photo from "@/features/marketplace/Photo";
 import { useState } from "react";
 export default function Gallery({
@@ -28,6 +29,6 @@ export default function Gallery({
       )}
     </div>
   ) : (
-    <p>Photographs unavailable</p>
+    <StatePanel title="No photographs">Use the specifications below to review this material.</StatePanel>
   );
 }

@@ -2,7 +2,7 @@
 
 Every new listing starts without coordinates. Enter the pickup city, state or region and country. Search by place or address and select a result, click the map or enter coordinates. Drag the marker to correct the pin and choose Confirm pickup location. Changing the marker or coordinates invalidates confirmation. Editing starts at the saved pickup point.
 
-The geocoder label helps check the selection. Only the three locality fields and point persist. Verify the locality matches the pin. The exact pin becomes public when available. Choose an appropriate collection point.
+The geocoder label helps check the selection. Only the three locality fields and point persist. Verify the locality matches the pin. The exact pin stays private by default. See [public sharing choices](location-privacy.md).
 
 The shared MapLibre picker uses the Module 03 map style, worker, provider limits and authenticated /api/company/geocode endpoint. Lookups are delayed by 450 ms and superseded requests are cancelled. Production uses GEOAPIFY_API_KEY. Without a key, development uses Photon for occasional tests only. Keep the existing attribution and provider budgets in [geolocation](geolocation.md). Manual coordinate entry also works if lookup fails.
 

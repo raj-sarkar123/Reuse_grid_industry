@@ -40,7 +40,7 @@ test("Stitch route previews", async (t) => {
   });
   for (const width of [1440, 390, 768, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of routes.filter(path=>path!=="/explore")) {
+    for (const path of routes.filter((path) => path !== "/explore")) {
       await t.test(width + " " + path, async () => {
         const response = await page.goto(base + path, { timeout: 60000 });
         assert.equal(response.status(), 200);

@@ -1,4 +1,4 @@
-# ReUseGrid · Module 05
+# ReUseGrid · Module 07
 
 Next.js 16 App Router, React, TypeScript, Tailwind CSS and Supabase Auth. Authentication uses React Hook Form and Zod, server-managed SSR cookies and optional local development limits. Production auth requires Upstash and trusted ingress configuration.
 
@@ -11,17 +11,29 @@ npm ci
 npm run dev
 ```
 
-Open [ReUseGrid](http://localhost:3000), [login](http://localhost:3000/login) or [registration](http://localhost:3000/signup). Public pages and validation work without credentials. Unconfigured auth submissions return a controlled error and protected routes redirect to login. Company profiles and headquarters use Supabase and MapLibre. The [marketplace](http://localhost:3000/marketplace) uses available Supabase listings. The global map remains a demonstration.
+Open [ReUseGrid](http://localhost:3000), [login](http://localhost:3000/login) or [registration](http://localhost:3000/signup). Public pages and validation work without credentials. Unconfigured auth submissions return a controlled error and protected routes redirect to login. Company profiles and headquarters use Supabase and MapLibre. The [marketplace](http://localhost:3000/marketplace) uses available Supabase listings. Open [Explore](http://localhost:3000/explore) for interactive pickup discovery.
+
+## Module 07 setup
+
+For an existing Module 06 database, run [0010_dashboard_activity.sql](supabase/migrations/0010_dashboard_activity.sql) once in Supabase SQL Editor after 0009. Existing inventory counts immediately. History starts when the triggers are installed. No new environment variables are needed.
+
+Open [Company Dashboard](http://localhost:3000/dashboard) with a verified company account. See [dashboard architecture and testing](docs/dashboard-architecture.md), [activity logging](docs/activity-logging.md) and [dashboard security](docs/dashboard-security.md).
+
+## Module 06 setup
+
+After migration 0008, run [0009_map_discovery.sql](supabase/migrations/0009_map_discovery.sql) once manually. This migration changes public coordinate visibility. Existing listings start without a public map pin. Choose approximate or exact sharing when editing a listing. Sign out or use a second organization to see an available listing on the map.
+
+Read [global map setup](docs/global-map.md), [spatial queries](docs/geospatial-architecture.md), [map providers](docs/map-provider-configuration.md) and [pickup privacy](docs/location-privacy.md).
 
 ## Marketplace setup
 
-If 0007 is installed, run only [0008_marketplace_exclude_own.sql](supabase/migrations/0008_marketplace_exclude_own.sql) in Supabase SQL Editor. Module 04 projects must first run [0007_marketplace.sql](supabase/migrations/0007_marketplace.sql). Signed-in companies see other suppliers in the marketplace and manage their own records in My Listings. Projects on earlier modules should first apply the missing migrations in numerical order.
+If 0007 is installed, first run [0008_marketplace_exclude_own.sql](supabase/migrations/0008_marketplace_exclude_own.sql) in Supabase SQL Editor. Module 04 projects must first run [0007_marketplace.sql](supabase/migrations/0007_marketplace.sql). Signed-in companies see other suppliers in the marketplace and manage their own records in My Listings. Projects on earlier modules should first apply the missing migrations in numerical order.
 
 See [marketplace](docs/marketplace.md) for filters, product pages and verification, [search architecture](docs/search-architecture.md) for full-text indexes, limits and caching, and [SEO](docs/seo.md) for public URLs and metadata.
 
 ## Material listings
 
-Open [My Listings](http://localhost:3000/listings) as a verified company owner to save drafts, publish, update availability and manage photos. Each listing requires a separately confirmed pickup pin. The exact pickup becomes public on publication.
+Open [My Listings](http://localhost:3000/listings) as a verified company owner to save drafts, publish, update availability and manage photos. Each listing requires a separately confirmed pickup pin. Coordinates stay private unless the owner opts into sharing.
 
 Read [material listings](docs/material-listings.md), [image storage and cleanup](docs/storage-management.md) and [pickup locations](docs/listing-geolocation.md) for deployment, quotas, permissions, recovery and tests.
 
@@ -35,8 +47,8 @@ Follow [environment and database setup](docs/environment-setup.md) before using 
 
 In Supabase SQL Editor, choose one installation path. No SQL runs at application startup.
 
-- Existing Module 03 database — run [0005](supabase/migrations/0005_material_listings.sql), [0006](supabase/migrations/0006_listing_storage.sql), [0007](supabase/migrations/0007_marketplace.sql), then [0008](supabase/migrations/0008_marketplace_exclude_own.sql).
-- Existing Module 02 database — apply [0003](supabase/migrations/0003_organizations.sql) and [0004](supabase/migrations/0004_company_logos.sql) before 0005 through 0008.
+- Existing Module 03 database — run [0005](supabase/migrations/0005_material_listings.sql), [0006](supabase/migrations/0006_listing_storage.sql), [0007](supabase/migrations/0007_marketplace.sql), [0008](supabase/migrations/0008_marketplace_exclude_own.sql), [0009](supabase/migrations/0009_map_discovery.sql), then [0010](supabase/migrations/0010_dashboard_activity.sql).
+- Existing Module 02 database — apply [0003](supabase/migrations/0003_organizations.sql) and [0004](supabase/migrations/0004_company_logos.sql) before 0005 through 0010.
 - Fresh project — run [schema.sql](supabase/schema.sql), then [storage.sql](supabase/storage.sql).
 - Older installation — apply only missing migrations in numerical order. The seed file is still inactive.
 

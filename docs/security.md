@@ -24,5 +24,5 @@ Limits live in lib/security/rate-limit.ts. Redis uses sliding windows and separa
 
 ## Before deployment
 
-Verify the database migration, provider email limits, trusted header, correct origin, HTTPS, callback log redaction and RLS with two disposable users. Provide approved terms content and a versioned consent policy if required. This module validates the checkbox but stores no legal acceptance record. Organization owners and private company reads are now managed by [Module 03](company-management.md). Listings are still DEMO views. No buyer or seller role is assigned.
+Verify the database migration, provider email limits, trusted header, correct origin, HTTPS, callback log redaction and RLS with two disposable users. Provide approved terms content and a versioned consent policy if required. This module validates the checkbox but stores no legal acceptance record. Organization owners and private company reads are now managed by [Module 03](company-management.md). Marketplace and map discovery now use bounded database projections. See [location privacy](location-privacy.md). No buyer or seller role is assigned.
 

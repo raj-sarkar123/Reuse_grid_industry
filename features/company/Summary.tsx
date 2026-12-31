@@ -1,10 +1,11 @@
+import LogoImage from "@/components/LogoImage";
 import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { logoUrl, type PublicCompany } from "./schema";
 export function CompanyLogo({ company }: { company: PublicCompany }) {
   const src = logoUrl(company);
   return src ? (
-    <img
+    <LogoImage
       className="w-16 h-16 object-contain border border-border bg-white rounded shrink-0"
       src={src}
       alt={company.name + " logo"}
@@ -28,7 +29,7 @@ export default function Summary({
       <div className="flex items-start gap-4 min-w-0">
         <CompanyLogo company={company} />
         <div className="flex flex-col gap-1 min-w-0 break-words">
-          <h1 className="text-headline-md">{company.name}</h1>
+          <h1 className="text-headline-md">{company.is_demo && <span className="mr-2 bg-navy text-white px-2 py-1 rounded text-label-md">DEMO</span>}{company.name}</h1>
           <p className="text-body-md text-text-secondary">
             {company.industry} · {company.city}, {company.state},{" "}
             {company.country}

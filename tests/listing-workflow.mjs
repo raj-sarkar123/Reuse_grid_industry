@@ -48,7 +48,9 @@ export async function listingWorkflow({ db, rows, one, as, a, b, mine }) {
     { longitude: null },
   ])
     await assert.rejects(prepare(0, 0, { ...p, ...patch }));
+  const summary = () => one("select dashboard_summary()");
   const bad = await prepare(0, 2);
+  assert.equal((await summary()).counts.total_listings, 0);
   await assert.rejects(prepare(0), /duplicate/);
   await store(bad.files[0].path);
   await assert.rejects(
@@ -83,7 +85,8 @@ export async function listingWorkflow({ db, rows, one, as, a, b, mine }) {
   await as(a);
   await finish(2, (await prepare(2)).batch, ids.slice().reverse(), {
     ...p,
-    map_visibility:"exact",status: "available",
+    map_visibility: "exact",
+    status: "available",
   });
   assert.equal((await mine()).longitude, org.longitude);
   await anon();
@@ -107,13 +110,23 @@ export async function listingWorkflow({ db, rows, one, as, a, b, mine }) {
   await as(a);
   await finish(3, (await prepare(3)).batch, [ids[1]], {
     ...p,
-    map_visibility:"exact",status: "available",
+    map_visibility: "exact",
+    status: "available",
   });
+  const {
+    recent: [current],
+  } = await summary();
+  assert.equal(current.photo, ids[1]);
+  assert.equal(current.mapped, true);
   assert.equal((await cleanup()).length, 1);
   let version = 4;
   for (const status of ["reserved", "sold", "archived"]) {
     await change(version++, status);
     assert.equal((await read()).status, status);
+    const { counts } = await summary();
+    assert.equal(counts[status + "_listings"], 1);
+    assert.equal(counts.available_listings, 0);
+    assert.equal(counts.total_listings, 1);
     await anon();
     assert.equal(await read(), null);
     assert.deepEqual(await visible(), []);

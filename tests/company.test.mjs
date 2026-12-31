@@ -94,6 +94,8 @@ test("local company limits isolate authenticated users", async () => {
     ["create", 3],
     ["update", 20],
     ["logo", 10],
+    ["dashboard", 60],
+    ["activity", 30],
     ["listingCreate", 10],
     ["listingUpdate", 30],
     ["listingUpload", 10],

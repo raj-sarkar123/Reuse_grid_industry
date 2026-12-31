@@ -1,6 +1,7 @@
 import Navigation from "@/components/Navigation";
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import {StatePanel} from "@/components/StatePanel";
+import Photo from "@/features/marketplace/Photo";
 import { workspace } from "@/features/company/data";
 import { inventory, size } from "@/features/listings/data";
 import { photoUrl, statuses, priceLabel } from "@/features/listings/schema";
@@ -58,15 +59,11 @@ export default async function Page({
           ))}
         </nav>
         {!rows.length && (
-          <p className="company-panel">
-            No listings on this page.{" "}
-            <Link
-              className="text-primary"
-              href={page > 1 ? link(1) : "/listings/new"}
-            >
-              {page > 1 ? "First page" : "Create a listing"}
-            </Link>
-          </p>
+          <section className="company-panel">
+          <StatePanel title={page>1?"No listings on this page":status==="all"?"No listings yet":"No "+status+" listings"}
+           action={<Link href={page>1?link(1):status==="all"?"/listings/new":"/listings"}>{page>1?"First page":status==="all"?"Create a listing":"View all listings"}</Link>}>
+            {status==="all"&&page===1?"Add your first surplus material to start managing inventory.":"Check another page or availability status."}
+          </StatePanel></section>
         )}
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => (
@@ -77,18 +74,7 @@ export default async function Page({
                 }
                 className="grid gap-3"
               >
-                {r.photo ? (
-                  <img
-                    alt={r.title}
-                    src={photoUrl(company.id, r.id, r.photo) + "?thumb"}
-                    loading="lazy"
-                    className="w-full aspect-video object-cover rounded"
-                  />
-                ) : (
-                  <div className="aspect-video bg-surface-subtle rounded grid place-items-center">
-                    <ImageOff />
-                  </div>
-                )}
+                <div className="aspect-video overflow-hidden rounded"><Photo src={r.photo?photoUrl(company.id,r.id,r.photo)+"?thumb":null} alt={r.title}/></div>
                 <div className="flex items-center gap-3 justify-between text-label-md text-text-secondary">
                   {r.category}
                   <span className="capitalize text-primary">{r.status}</span>

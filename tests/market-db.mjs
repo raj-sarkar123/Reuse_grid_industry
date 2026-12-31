@@ -8,7 +8,9 @@ export async function marketTests({ db, rows, one, as, a, b, anon, target }) {
   assert.ok(!("address" in (await read(result.items[0].slug)).company));
   assert.equal((await read(result.items[0].slug)).latitude, 19.1);
   const { slug, image } = result.items[0];
-  await (await import("./map-db.mjs")).checkMap({db,one,rows,as,a,b,target,anon,slug});
+  await (
+    await import("./map-db.mjs")
+  ).checkMap({ db, one, rows, as, a, b, target, anon, slug });
   assert.match(image, /\?thumb$/);
   assert.equal((await read(slug)).photos.length, 2);
   assert.equal(await read("missing"), null);
@@ -113,7 +115,27 @@ export async function marketTests({ db, rows, one, as, a, b, anon, target }) {
     ), created_by=$1 where title like 'Zinc %' and quantity <= 21`,
       [b],
     );
+    await db.exec(
+      "update material_listings set is_demo=true where title like 'Zinc %'",
+    );
     await as(a);
+    const dashboard = await one("select dashboard_summary()");
+    const { summarySchema } = await import("../features/dashboard/schema.ts");
+    summarySchema.parse(dashboard);
+    assert.deepEqual(dashboard.counts, {
+      total_listings: 23,
+      available_listings: 21,
+      draft_listings: 1,
+      sold_listings: 1,
+      reserved_listings: 0,
+      archived_listings: 0,
+    });
+    assert.equal(dashboard.recent.length, 6);
+    assert.ok(
+      dashboard.recent.every(
+        (r) => r.title === "Copper wire" || r.quantity > 21,
+      ),
+    );
     assert.equal((await search()).total, 21);
     assert.equal((await search({ q: "Copper wire" })).total, 0);
     assert.equal((await read(slug)).slug, slug);
@@ -129,6 +151,10 @@ export async function marketTests({ db, rows, one, as, a, b, anon, target }) {
       [21],
     );
     await as(b);
+    assert.equal(
+      (await one("select dashboard_summary()")).counts.total_listings,
+      21,
+    );
     assert.equal((await search({ q: "Copper wire" })).total, 1);
     assert.equal((await search({ q: "zinc", minQty: 1, maxQty: 21 })).total, 0);
     assert.equal((await search({ q: "zinc" })).total, 20);

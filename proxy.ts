@@ -1,4 +1,4 @@
-import {mapOrigins} from "@/features/map/provider";
+import { mapOrigins } from "@/features/map/provider";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   sessionClient,
@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
   const entry = pathname === "/login" || pathname === "/signup";
   const changed = new NextResponse();
   let verified = false;
-  if (request.cookies.getAll().some((c) => isSession(c.name))) {
+  const hadSession=request.cookies.getAll().some((c)=>isSession(c.name));
+  if(hadSession){
     try {
       const client = sessionClient(
         () => request.cookies.getAll(),
@@ -43,6 +44,7 @@ export async function proxy(request: NextRequest) {
   if (guarded && !verified) {
     url.pathname = "/login";
     url.search = "";
+    if(hadSession)url.searchParams.set("status","session");
     const query = new URLSearchParams(searchParams);
     query.delete("_rsc");
     url.searchParams.set(

@@ -4,7 +4,13 @@ import { priceLabel } from "@/features/listings/schema";
 import Controls from "./Controls";
 import Photo from "./Photo";
 import { labels, href, type Card, type Filters, type Results } from "./query";
-export function Product({ item }: { item: Card }) {
+export function Product({
+  item,
+  eager = false,
+}: {
+  item: Card;
+  eager?: boolean;
+}) {
   return (
     <Link
       prefetch={false}
@@ -12,7 +18,11 @@ export function Product({ item }: { item: Card }) {
       className="group bg-surface-card rounded-md overflow-hidden border border-border hover:border-primary hover:shadow-md transition flex flex-col min-w-0"
     >
       <div className="aspect-[3/2] bg-surface-subtle relative overflow-hidden">
-        <Photo src={item.image} alt={item.title + " from " + item.company} />
+        <Photo
+          eager={eager}
+          src={item.image}
+          alt={item.title + " from " + item.company}
+        />
         <div className="absolute top-3 left-3 flex gap-2 text-label-md">
           <span className="rounded bg-success-container text-primary px-2 py-1">
             Available
@@ -61,7 +71,7 @@ export default function Marketplace({
   const empty =
     page > 1
       ? "No listings on this page"
-      : filters.country
+      : filters.q ? "No results for “"+filters.q+"”" : filters.country
         ? "No available listings in " + filters.country
         : filters.category
           ? "No matching materials in this category"
@@ -81,7 +91,10 @@ export default function Marketplace({
           </p>
         </div>
         <Link
-          href={href({...filters,page:undefined}).replace("/marketplace","/explore")}
+          href={href({ ...filters, page: undefined }).replace(
+            "/marketplace",
+            "/explore",
+          )}
           className="flex gap-2 items-center rounded border border-border-strong bg-surface-card px-4 py-2 text-label-lg"
         >
           <Map size={17} className="text-primary" />
@@ -107,8 +120,8 @@ export default function Marketplace({
             id="product-grid"
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 auto-rows-fr"
           >
-            {data.items.map((item) => (
-              <Product key={item.slug} item={item} />
+            {data.items.map((item, index) => (
+              <Product eager={index < 3} key={item.slug} item={item} />
             ))}
           </div>
         ) : (
@@ -118,7 +131,7 @@ export default function Marketplace({
             role={data ? "status" : "alert"}
           >
             <PackageSearch size={40} className="text-primary" />
-            <h2 className="text-headline-sm">
+            <h2 className="text-headline-sm [overflow-wrap:anywhere]">
               {typeof result === "string" ? result : empty}
             </h2>
             {data && (

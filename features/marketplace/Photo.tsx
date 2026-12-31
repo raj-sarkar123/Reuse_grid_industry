@@ -6,10 +6,12 @@ export default function Photo({
   src,
   alt,
   large = false,
+  eager = false,
 }: {
   src: string | null;
   alt: string;
   large?: boolean;
+  eager?: boolean;
 }) {
   const [failed, setFailed] = useState("");
   const style = large
@@ -31,7 +33,7 @@ export default function Photo({
       alt={alt}
       width={large ? 1600 : 360}
       height={large ? 1200 : 240}
-      loading={large ? "eager" : "lazy"}
+      loading={large || eager ? "eager" : "lazy"}
       src={src}
       className={style}
       onError={() => setFailed(src)}

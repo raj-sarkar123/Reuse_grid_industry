@@ -3,7 +3,9 @@ import { useRef, useState } from "react";
 import { statuses } from "./schema";
 export default function Actions({
   item,
+  compact = false,
 }: {
+  compact?: boolean;
   item?: { id: string; title: string; version: number; status: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,6 +33,10 @@ export default function Actions({
         return;
       }
       const url = new URL(window.location.href);
+      if (compact) {
+        window.location.replace("/dashboard");
+        return;
+      }
       url.searchParams.delete("saved");
       if (data.pending) url.searchParams.set("pending", "1");
       else url.searchParams.delete("pending");
@@ -46,9 +52,20 @@ export default function Actions({
         <>
           <div className="flex gap-3 items-center justify-between">
             <label className="min-w-0">
-              Availability
+              <span className={compact ? "sr-only" : undefined}>
+                Availability{compact ? " for " + item.title : ""}
+              </span>
               <select
-                className="company-input mt-1 capitalize"
+                className={
+                  compact
+                    ? "max-w-full w-28 py-1 px-2 capitalize rounded-sm border border-border text-label-md " +
+                      (item.status === "available"
+                        ? "bg-success-container text-on-success-container"
+                        : item.status === "reserved"
+                          ? "bg-surface-subtle text-warning"
+                          : "bg-surface-subtle")
+                    : "company-input mt-1 capitalize"
+                }
                 disabled={busy}
                 value={item.status}
                 onChange={(e) => run(e.target.value)}
@@ -62,31 +79,35 @@ export default function Actions({
                 ))}
               </select>
             </label>
-            <button
-              className="text-error mt-4"
-              disabled={busy}
-              onClick={() => dialog.current?.showModal()}
-            >
-              Delete
-            </button>
-          </div>
-          <dialog
-            ref={dialog}
-            className="m-auto max-w-sm w-[90vw] p-6 rounded-md backdrop:bg-black/50"
-            aria-label="Confirm deletion"
-          >
-            <h2 className="text-headline-sm">Delete listing?</h2>
-            <p className="my-4 break-words">
-              Permanently delete “{item.title}” and its photos? Choose Archived
-              instead to keep a private copy.
-            </p>
-            <div className="flex justify-end gap-5">
-              <button onClick={() => dialog.current?.close()}>Cancel</button>
-              <button className="text-error" onClick={() => run("delete")}>
-                Delete permanently
+            {!compact && (
+              <button
+                className="text-error mt-4"
+                disabled={busy}
+                onClick={() => dialog.current?.showModal()}
+              >
+                Delete
               </button>
-            </div>
-          </dialog>
+            )}
+          </div>
+          {!compact && (
+            <dialog
+              ref={dialog}
+              className="m-auto max-w-sm w-[90vw] p-6 rounded-md backdrop:bg-black/50"
+              aria-label="Confirm deletion"
+            >
+              <h2 className="text-headline-sm">Delete listing?</h2>
+              <p className="my-4 break-words">
+                Permanently delete “{item.title}” and its photos? Choose
+                Archived instead to keep a private copy.
+              </p>
+              <div className="flex justify-end gap-5">
+                <button onClick={() => dialog.current?.close()}>Cancel</button>
+                <button className="text-error" onClick={() => run("delete")}>
+                  Delete permanently
+                </button>
+              </div>
+            </dialog>
+          )}
         </>
       ) : (
         <button

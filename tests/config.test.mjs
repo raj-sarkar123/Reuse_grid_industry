@@ -26,5 +26,7 @@ test("baseline matches migration", () =>
       readFileSync(
         "supabase/migrations/0008_marketplace_exclude_own.sql",
         "utf8",
-      ) + readFileSync("supabase/migrations/0009_map_discovery.sql","utf8"),
+      ) +
+      readFileSync("supabase/migrations/0009_map_discovery.sql", "utf8") +
+      readFileSync("supabase/migrations/0010_dashboard_activity.sql", "utf8")+readFileSync("supabase/migrations/0011_demo_inventory.sql","utf8"),
   ));

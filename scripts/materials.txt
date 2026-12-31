@@ -1,0 +1,17 @@
+# category | title | condition | specification | unit | min lots of 10 | max | reference USD per unit | packing | reuse
+Metal and Scrap|Bare copper wire coils|offcuts|Uninsulated copper, 1–3 mm conductor|kg|15|180|7.1|banded coils|wire recovery
+Metal and Scrap|Mild steel sheet offcuts|offcuts|Uncoated sheet, 2–4 mm gauge|kg|50|800|0.38|strapped bundles|small fabrication runs
+Plastic and Polymer|Natural PP pellets|unused|Unfilled polypropylene, 3 mm pellet|kg|25|450|1.08|lined sacks|injection moulding
+Plastic and Polymer|Blue HDPE regrind|regrind|Rigid polyethylene, 6–12 mm flakes|kg|30|520|0.64|bulk bags|extruded profiles
+Textile and Fabric|Indigo denim remnants|offcuts|Cotton twill, 320–400 gsm|kg|8|150|0.57|pressed bales|patchwork panels
+Textile and Fabric|Cotton knit cuttings|offcuts|Mixed colours, 150–210 gsm jersey|kg|10|170|0.41|sorted sacks|industrial wiping cloths
+Wood and Timber|Pine board ends|offcuts|Untreated pine, 20–35 mm thick|pieces|12|130|1.9|strapped stacks|packing frames
+Wood and Timber|Dry planer shavings|other|Untreated softwood, screened 2–12 mm|kg|30|380|0.09|compressed bags|pressed fibreboard
+Paper and Cardboard|Corrugated cardboard bales|used|Flattened brown board, tape removed|kg|60|900|0.13|wired bales|recovered linerboard
+Paper and Cardboard|Kraft paper end rolls|unused|Unprinted brown kraft, 80–120 gsm|kg|12|260|0.48|wrapped rolls|protective wrapping
+Rubber|Black rubber granules|regrind|Clean factory trim, 2–5 mm fraction|kg|15|300|0.52|bulk sacks|moulded floor mats
+Glass|Green glass cullet|regrind|Colour-sorted container glass, 10–35 mm|tonnes|1|4|61|covered skips|container glass remelting
+Agricultural By-products|Dry rice husks|other|Mill-separated hulls, under 14% moisture|tonnes|1|6|39|bulk bags|composite fillers
+Agricultural By-products|Baled wheat straw|other|Dry stems, rectangular field bales|tonnes|1|5|73|tied bales|fibre packaging
+Construction and Demolition Materials|Red clay paving bricks|unused|Unlaid stock, 200 × 100 mm nominal|pieces|40|800|0.34|wrapped pallets|landscape paving
+Industrial Packaging|Stackable blue crates|used|Rigid returnable HDPE, 600 × 400 mm footprint|pieces|5|150|4.6|nested stacks|closed-loop distribution

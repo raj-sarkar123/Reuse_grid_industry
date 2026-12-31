@@ -1,6 +1,6 @@
 # Headquarters location
 
-The picker and public preview use a lazy client import of MapLibre GL JS, the matching module worker served by /api/map-worker, and [OpenFreeMap Positron](https://openfreemap.org/quick_start/). The tile provider receives network requests for the displayed region. Attribution is kept visible through MapLibre. Decorative highway shields with nullable numeric filters are excluded. The Module 01 global marketplace map remains a preview.
+The picker and public preview use a lazy client import of MapLibre GL JS, the matching module worker served by /api/map-worker, and [OpenFreeMap Positron](https://openfreemap.org/quick_start/). The tile provider receives network requests for the displayed region. Attribution is kept visible through MapLibre. Decorative highway shields with nullable numeric filters are excluded. The [global map](global-map.md) shares the provider and worker settings.
 
 ## Geocoder
 

@@ -5,7 +5,10 @@ import { isIP } from "node:net";
 const occasional =
   process.env.NODE_ENV === "development" && !process.env.GEOAPIFY_API_KEY;
 export const limits = {
-  mapViewport:[30,60],mapPlace:[20,60],
+  dashboard: [60, 60],
+  activity: [30, 60],
+  mapViewport: [30, 60],
+  mapPlace: [20, 60],
   marketplace: [30, 60],
   marketCategories: [30, 60],
   marketDetail: [60, 60],
@@ -71,6 +74,8 @@ export async function throttle(
 }
 export async function companyLimit(
   action:
+    | "dashboard"
+    | "activity"
     | "listingCreate"
     | "listingUpdate"
     | "listingDelete"
@@ -85,7 +90,8 @@ export async function companyLimit(
   if (wait || action !== "geocode") return wait;
   return providerBudget();
 }
-export async function providerBudget(){return (
+export async function providerBudget() {
+  return (
     (await limitKeys("geoBurst", ["provider"])) ||
     (await limitKeys("geoDaily", ["provider"]))
   );

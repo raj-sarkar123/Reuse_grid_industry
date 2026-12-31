@@ -132,8 +132,22 @@ test("in-memory PostGIS transactions, ownership, storage and public projection",
         mine,
       }),
   );
+  await t.test("Dashboard history, cursor and isolation", async () =>
+    (await import("./dashboard-db.mjs")).checkDashboard({
+      db,
+      rows,
+      one,
+      as,
+      a,
+      b,
+      c,
+      id,
+    }),
+  );
   await db.exec("reset role;delete from auth.sessions");
   await as(a);
   assert.equal(await mine(), null);
+  assert.equal(await one("select dashboard_summary()"), null);
+  assert.deepEqual(await rows("select * from dashboard_activity()"), []);
   await assert.rejects(create(), /Verified session required/);
 });
