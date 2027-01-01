@@ -1,4 +1,6 @@
 "use client";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import LogoImage from "@/components/LogoImage";
 import { useRef, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -152,6 +154,8 @@ export default function CompanyProfile({
   const [error, setFailure] = useState("");
   const [partial, setPartial] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const router = useRouter();
+  const [leaving, transition] = useTransition();
   const lock = useRef(false);
   function field(name: Key) {
     const props = {
@@ -192,7 +196,7 @@ export default function CompanyProfile({
     );
   }
   async function save(values: typeof blank) {
-    if (lock.current) return;
+    if (lock.current || leaving) return;
     clearErrors();
     setFailure("");
     const result = profileSchema.safeParse({ ...values, ...point });
@@ -251,9 +255,13 @@ export default function CompanyProfile({
           return;
         }
       }
-      window.location.replace(
-        company ? "/company/profile?saved=1" : "/dashboard?status=created",
-      );
+      transition(() => {
+        if (company && location.search === "?saved=1") router.refresh();
+        else
+          router.replace(
+            company ? "/company/profile?saved=1" : "/dashboard?status=created",
+          );
+      });
     } catch {
       setPartial(saved);
       setFailure(
@@ -277,7 +285,10 @@ export default function CompanyProfile({
       onSubmit={handleSubmit(save)}
       className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start"
     >
-      <fieldset disabled={isSubmitting || partial} className="company-panel">
+      <fieldset
+        disabled={leaving || isSubmitting || partial}
+        className="company-panel"
+      >
         <div className="border-b border-border pb-3">
           <h2 className="text-headline-sm">Company Profile Details</h2>
           <p className="text-body-sm text-text-secondary">
@@ -365,7 +376,7 @@ export default function CompanyProfile({
               </Link>
             )}
             <button
-              disabled={isSubmitting}
+              disabled={leaving || isSubmitting}
               className="company-button"
               type="submit"
             >

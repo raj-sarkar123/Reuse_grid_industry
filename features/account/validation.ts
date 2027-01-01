@@ -49,6 +49,12 @@ export const schemas = {
 };
 export type Mode = keyof typeof schemas;
 export const messages = {
+  SIGNUP_CONFLICT:
+    "We couldn’t register this email. If you already have an account, sign in or reset your password.",
+  EMAIL_LIMIT:
+    "The email sending limit has been reached at the email provider. Check your inbox and spam folder. Delivery may remain limited until the provider resets its quota.",
+  SIGNUP_NETWORK:
+    "Registration could not be confirmed. Check your connection and inbox before trying again.",
   INVALID_CREDENTIALS: "Email or password is incorrect.",
   EMAIL_NOT_VERIFIED: "Confirm your email before signing in.",
   PASSWORD_TOO_WEAK:

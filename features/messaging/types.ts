@@ -46,6 +46,8 @@ export type Thread = Summary & {
   peerRead: number;
 };
 export type Signal = {
+  continuous?: boolean;
+  seq?: number;
   kind: "count" | "ready" | "change" | "offline" | "message" | "typing";
   id?: string;
   count?: number;

@@ -1,6 +1,6 @@
 import Dashboard from "@/features/company/Dashboard";
 import Navigation from "@/components/Navigation";
-export const metadata = { title: "Company Dashboard \u2014 ReUseGrid" };
+export const metadata = { title: "Company Dashboard \u2014 REVOLTA" };
 import { dashboard } from "@/features/dashboard/data";
 import { dashboardQuery } from "@/features/dashboard/schema";
 import { notFound } from "next/navigation";

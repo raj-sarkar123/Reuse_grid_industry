@@ -1,11 +1,10 @@
 "use client";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   MapPinOff,
   MapPin,
   Building2,
-  Crosshair,
   Plus,
   Minus,
   Globe,
@@ -49,7 +48,7 @@ export default function GlobalMap({ provider }: { provider: string }) {
   const [bounds, setBounds] = useState<Bounds>();
   const [focus, setFocus] = useState(material);
   const [notice, message] = useState("");
-  const consent = useRef<HTMLDialogElement>(null);
+
   const [focused, setFocused] = useState<Pin>();
   const target = useListings(
     focus ? JSON.stringify({ ...world, focus, filters, cap: 1 }) : null,
@@ -217,27 +216,6 @@ export default function GlobalMap({ provider }: { provider: string }) {
     setFocus(undefined);
     setFocused(undefined);
     if (url.href !== location.href) history.pushState(null, "", url);
-  }
-  function locate() {
-    consent.current?.close();
-    if (!navigator.geolocation)
-      return message("Location unavailable. Pan the map instead.");
-    message("Waiting for your location…");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        clear();
-        void map.locate(coords.longitude, coords.latitude);
-      },
-      (err) =>
-        message(
-          err.code === 1
-            ? "Location permission denied. Pan the map instead."
-            : err.code === 3
-              ? "Location timed out. Try again."
-              : "Location unavailable. Pan the map instead.",
-        ),
-      { timeout: 10000, maximumAge: 0, enableHighAccuracy: false },
-    );
   }
   useEffect(() => {
     if (map.error && !bounds) setBounds(world);
@@ -512,13 +490,6 @@ export default function GlobalMap({ provider }: { provider: string }) {
             </button>
             <button
               className={button}
-              aria-label="Use current location"
-              onClick={() => consent.current?.showModal()}
-            >
-              <Crosshair size={18} />
-            </button>
-            <button
-              className={button}
               aria-label="Reset map"
               onClick={() => {
                 clear();
@@ -530,23 +501,6 @@ export default function GlobalMap({ provider }: { provider: string }) {
           </div>
         </>
       )}
-      <dialog
-        ref={consent}
-        className="m-auto rounded-md p-6 w-[90vw] max-w-md backdrop:bg-black/40"
-      >
-        <h2 className="text-headline-sm">Find materials near you</h2>
-        <p className="my-4">
-          Your browser will request your location once. The map displays a blue
-          pin and requests tiles and materials for the surrounding area. Your
-          position stays out of the share link.
-        </p>
-        <div className="flex justify-end gap-3">
-          <button onClick={() => consent.current?.close()}>Cancel</button>
-          <button className="company-button" onClick={locate}>
-            Use my location
-          </button>
-        </div>
-      </dialog>
     </main>
   );
 }

@@ -55,7 +55,11 @@ export function subscribe(
       },
       ({ new: row }) => {
         if (!stopped && row.conversation_id === thread)
-          emit({ kind: "message", id: thread });
+          emit({
+            kind: "message",
+            id: thread,
+            ...(Number.isSafeInteger(row.seq) ? { seq: row.seq } : {}),
+          });
       },
     );
   channel.subscribe((state) => {

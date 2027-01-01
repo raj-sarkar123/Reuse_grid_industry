@@ -25,6 +25,12 @@ export function report(operation: string, code?: string) {
     }),
   );
 }
+export const membershipForRequest = cache(async () =>
+  (await getServerClient())
+    .from("organization_members")
+    .select("organization_id,role")
+    .maybeSingle(),
+);
 const readMine = cache(async () => {
   try {
     const db = await getServerClient();
@@ -34,12 +40,11 @@ const readMine = cache(async () => {
       return error.code === "PGRST202" ? ("setup" as const) : undefined;
     }
     if (data === null) {
-      const { data: membership, error: membershipError } = await db
-        .from("organization_members")
-        .select("role")
-        .maybeSingle();
+      const { data: membership, error: membershipError } =
+        await membershipForRequest();
       if (membershipError) return undefined;
       if (membership?.role === "member") return "member" as const;
+      if (membership) return undefined;
       return null;
     }
     return privateSchema.parse(data);
@@ -48,27 +53,36 @@ const readMine = cache(async () => {
     return undefined;
   }
 });
-export async function navigationName() {
+export const navigationIdentity = cache(async () => {
   const own = await readMine();
-  if (own && typeof own === "object") return own.name;
+  if (own && typeof own === "object")
+    return { name: own.name, id: own.id, editable: true };
   if (own === "member") {
-    const db = await getServerClient();
-    const { data } = await db
-      .from("organization_members")
-      .select("organization_id")
-      .maybeSingle();
+    const { data } = await membershipForRequest();
     if (data)
-      return (await publicCompany(data.organization_id).catch(() => null))
-        ?.name;
+      return {
+        name: (await publicCompany(data.organization_id).catch(() => null))
+          ?.name,
+        id: data.organization_id,
+        editable: false,
+      };
   }
-  return undefined;
+});
+export async function editorCompany() {
+  await requireVerifiedEmail("/company/profile");
+  const company = await readMine();
+  if (company === "member") redirect("/messages");
+  if (company === "setup") redirect("/onboarding/company");
+  if (company === undefined) throw Error("Company service unavailable");
+  return company;
 }
 export async function workspace(path: string) {
   await requireVerifiedEmail(path);
   const company = await readMine();
   if (company === "member") redirect("/messages");
   if (company === undefined) throw Error("Company service unavailable");
-  if (!company || company === "setup") redirect("/onboarding/company");
+  if (company === "setup") redirect("/onboarding/company");
+  if (!company) redirect("/company/profile");
   return company;
 }
 export async function onboarding() {

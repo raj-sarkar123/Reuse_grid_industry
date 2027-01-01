@@ -1,7 +1,7 @@
 import { MessagesPage } from "@/features/messaging/MessagesPage";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-export const metadata = { title: "Material conversation — ReUseGrid" };
+export const metadata = { title: "Material conversation — REVOLTA" };
 export default async function Page({
   params,
 }: {

@@ -97,6 +97,7 @@ const modules={${[...bundle].map(([p, src]) => JSON.stringify(p) + ":(module,exp
 function require(key){if(cache[key])return cache[key].exports;const m=cache[key]={exports:{}};modules[key](m,m.exports,require);return m.exports}
 const [react,client,dash,profile,editor,actions,summary]=${JSON.stringify(entries)};
 const h=require(react).createElement,root=require(client).createRoot(document.getElementById("root"));
+modules["next/navigation"]=m=>m.exports={useRouter:()=>({refresh(){},replace(){}})};
 modules["next/link"]=m=>m.exports=({children,href,...a})=>h("a",{...a,href},children);
 modules["next/image"]=m=>m.exports="img";
 modules["next/dynamic"]=m=>m.exports=()=>()=>h("div",{className:"h-80 bg-surface-subtle"},"Map viewport");
@@ -114,15 +115,17 @@ try {
     errors.push(e.message);
   });
   await p.route("**/*", (route) =>
-    route.request().url().endsWith("/industry/works.webp")
-      ? route.fulfill({ path: "public/industry/works.webp" })
-      : route.fulfill({
-          contentType: "text/html",
-          body:
-            "<!doctype html><style>" +
-            css +
-            '</style><body class="bg-surface text-on-surface font-body"><div id="root"></div></body>',
-        }),
+    route.request().url().endsWith("/revolta.webp")
+      ? route.fulfill({ path: "public/revolta.webp" })
+      : route.request().url().endsWith("/industry/works.webp")
+        ? route.fulfill({ path: "public/industry/works.webp" })
+        : route.fulfill({
+            contentType: "text/html",
+            body:
+              "<!doctype html><style>" +
+              css +
+              '</style><body class="bg-surface text-on-surface font-body"><div id="root"></div></body>',
+          }),
   );
   await p.goto("http://localhost");
   await p.addScriptTag({ content: app });
@@ -150,6 +153,13 @@ try {
         0,
         name + " width " + width,
       );
+      if (name === "dashboard" && width === 1366) {
+        assert.equal(await p.locator(".dash-side").count(), 0);
+        assert.equal(await p.locator(".identity a").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(120, 232, 175)");
+        const hero = await p.locator(".identity").boundingBox();
+        assert.ok(hero.width > width * 0.92);
+        assert.equal(await p.locator("#activity").count(), 1);
+      }
       if (width === 1366 || width === 390)
         await p.screenshot({
           path: "test-results/ui-" + name + width + ".png",

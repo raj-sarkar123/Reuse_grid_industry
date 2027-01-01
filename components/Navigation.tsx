@@ -1,9 +1,11 @@
 import UnreadBadge from "@/features/messaging/UnreadBadge";
-import { navigationName } from "@/features/company/data";
+import { navigationIdentity } from "@/features/company/data";
 import Logout from "./Logout";
 import { cookies } from "next/headers";
 import { isSession } from "@/lib/supabase/session";
 import Link from "next/link";
+import Form from "next/form";
+import NavigationHint from "./NavigationHint";
 import { House, Plus, Compass, Store } from "lucide-react";
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
@@ -11,7 +13,6 @@ const workspace = [
   ["/explore", "Explore"],
   ["/marketplace", "Marketplace"],
   ["/dashboard", "My Dashboard"],
-  ["/dashboard#activity", "Dashboard Activity"],
   ["/listings", "My Listings"],
   ["/company/profile", "My Company Profile"],
 ];
@@ -32,9 +33,19 @@ export default async function Navigation({
   const member = (await cookies())
     .getAll()
     .some((c) => isSession(c.name) && c.value);
-  const name = member ? (company?.name ?? (await navigationName())) : undefined;
+  const identity = member
+    ? (company ?? (await navigationIdentity()))
+    : undefined;
+  const name = identity?.name;
   const links = member
-    ? workspace.slice(2)
+    ? workspace
+        .slice(2)
+        .map(([href, label]) => [
+          href === "/company/profile" && identity?.id
+            ? "/companies/" + identity.id
+            : href,
+          label,
+        ])
     : [
         ["/company/profile", "Companies"],
         map ? ["/dashboard", "Dashboard"] : ["/#how-it-works", "How It Works"],
@@ -53,6 +64,17 @@ export default async function Navigation({
           (map ? "" : "max-w-7xl")
         }
       >
+        {active === "/dashboard" && (
+          <Form className="dash-search" action="/marketplace">
+            <input
+              type="search"
+              name="q"
+              placeholder="Search materials or grades"
+              aria-label="Search marketplace"
+              maxLength={100}
+            />
+          </Form>
+        )}
         <div className="brand-block flex items-center gap-2">
           <Brand />
           {active === "/materials/[id]" && (
@@ -67,6 +89,7 @@ export default async function Navigation({
         <nav aria-label="Primary" className="flex items-center gap-4">
           <Link aria-label="Home" title="Home" href="/" className="home-link">
             <House size={18} />
+            <NavigationHint />
           </Link>
           {workspace.slice(0, 2).map(([href, label], i) => (
             <Link
@@ -83,6 +106,7 @@ export default async function Navigation({
             >
               {i ? <Store size={18} /> : <Compass size={18} />}
               <span>{label}</span>
+              <NavigationHint />
             </Link>
           ))}
         </nav>
@@ -96,12 +120,14 @@ export default async function Navigation({
                 className="hidden sm:block text-label-lg px-3 py-2 hover:text-primary"
               >
                 Login
+                <NavigationHint />
               </Link>
               <Link
                 href="/signup"
                 className="hidden sm:block text-label-lg border border-border-strong rounded px-3.5 py-2 hover:bg-surface-subtle"
               >
                 Register
+                <NavigationHint />
               </Link>
             </>
           )}
@@ -113,6 +139,7 @@ export default async function Navigation({
           >
             <Plus size={16} />
             <span>List Material</span>
+            <NavigationHint />
           </Link>
           <MobileMenu companyName={name} links={links}>
             {member && <Logout />}

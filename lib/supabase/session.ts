@@ -24,9 +24,15 @@ export function sessionClient(
   write: (name: string, value: string, options: CookieOptions) => void,
   recovery = false,
   remember = read().some((c) => c.name === rememberName && c.value === "1"),
+  onThrottle?: (retryAfter: string | null) => void,
 ) {
   const { url, key } = readPublicConfig();
   return createServerClient(url, key, {
+    ...(onThrottle ? {global: {fetch: async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const response = await fetch(input,init);
+      if(response.status === 429) onThrottle(response.headers.get("retry-after"));
+      return response;
+    }}} : {}),
     cookieOptions: {
       name: recovery ? recoveryName : authName,
       ...secureCookie,

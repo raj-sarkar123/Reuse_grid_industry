@@ -1,12 +1,36 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Plus, MessageCircleMore, MessagesSquare, Search } from "lucide-react";
 import Link from "next/link";
-import { api, reason, useSignal, when } from "./client";
+import { usePathname } from "next/navigation";
+import { ThreadEntry } from "./useThread";
+import {
+  api,
+  reason,
+  useSignal,
+  when,
+  switchConversation,
+  AccessError,
+} from "./client";
 import { Avatar } from "./Avatar";
 import Conversation from "./Conversation";
 import type { Row } from "./types";
-export default function Inbox({ thread }: { thread?: string }) {
+export default function Inbox() {
+  const thread = usePathname().split("/")[2];
+  const [cache] = useState(() => new Map<string, ThreadEntry>());
+  const active = useMemo(
+    () => (thread ? (cache.get(thread) ?? new ThreadEntry(thread)) : undefined),
+    [thread, cache],
+  );
+  useEffect(() => {
+    if (!active) return;
+    cache.delete(active.id);
+    cache.set(active.id, active);
+    for (const [id, entry] of cache) {
+      if (cache.size <= 20) break;
+      if (!entry.get().busy && !entry.get().draft) cache.delete(id);
+    }
+  }, [cache, active]);
   const [search, query] = useState(""),
     [rows, setRows] = useState<Row[]>([]),
     [more, setMore] = useState(false);
@@ -23,9 +47,19 @@ export default function Inbox({ thread }: { thread?: string }) {
     if (event.kind === "offline") lost(true);
     if (event.kind === "ready") {
       lost(false);
-      reset();
+      if (!event.continuous) {
+        for (const entry of cache.values()) entry.invalidate();
+        void active?.sync();
+        reset();
+      }
+    }
+    const entry = event.id ? cache.get(event.id) : undefined;
+    if (event.kind === "message" && entry) {
+      if (entry === active) void entry.sync(event.seq);
+      else entry.invalidate();
     }
     if (event.kind === "change") {
+      entry?.receipt(event.read, event.peerRead);
       const row = rows.find((x) => x.id === event.id);
       // Receipts do not change the latest message or the search ordering.
       if (row && event.activity === row.activity) {
@@ -35,7 +69,11 @@ export default function Inbox({ thread }: { thread?: string }) {
               r.id === row.id ? { ...r, unread: event.unread ?? r.unread } : r,
             ),
           );
-      } else reset();
+      } else {
+        if (entry && entry !== active) entry.invalidate();
+        if (entry === active && event.continuous) void entry?.sync();
+        reset();
+      }
     }
   });
   useEffect(() => {
@@ -64,12 +102,18 @@ export default function Inbox({ thread }: { thread?: string }) {
           setMore(entries.length > 20);
           fail("");
         } catch (e) {
-          if (!controller.signal.aborted) fail(reason(e));
+          if (!controller.signal.aborted) {
+            if (e instanceof AccessError) {
+              cache.clear();
+              setRows([]);
+            }
+            fail(reason(e));
+          }
         } finally {
           if (!controller.signal.aborted) pending(false);
         }
       },
-      cursor ? 0 : 220,
+      cursor || !search ? 0 : 220,
     );
     return () => {
       controller.abort();
@@ -78,27 +122,15 @@ export default function Inbox({ thread }: { thread?: string }) {
   }, [cursor, search, refresh]);
   return (
     <main className="messages w-full mx-auto p-2 sm:p-5 lg:p-8 flex flex-col h-[calc(100dvh-65px)] min-h-0">
-      <div className="inbox-heading flex items-center gap-3 mb-3 px-2">
-        <MessageCircleMore className="text-primary" size={22} />
-        <h1 className="text-headline-sm">Messages</h1>
-        <Link
-          prefetch={false}
-          className="new-inquiry ml-auto inline-flex gap-1 items-center text-label-md text-primary"
-          href="/marketplace"
-          title="Select a material, then contact its seller"
+      {offline && (
+        <button
+          onClick={() => window.dispatchEvent(new Event("rg-reconnect"))}
+          className="text-body-sm text-error underline"
         >
-          <Plus size={15} />
-          New inquiry
-        </Link>
-        {offline && (
-          <button
-            onClick={() => window.dispatchEvent(new Event("rg-reconnect"))}
-            className="text-body-sm text-error underline"
-          >
-            Live updates interrupted · Retry
-          </button>
-        )}
-      </div>
+          Live updates interrupted · Retry
+        </button>
+      )}
+
       <div className="inbox-frame bg-surface-card border border-border rounded-md grid md:grid-cols-[clamp(18rem,29vw,30rem)_minmax(0,1fr)] grid-rows-1 overflow-hidden flex-1 min-h-0 shadow-sm">
         <section
           aria-label="Conversations"
@@ -107,6 +139,19 @@ export default function Inbox({ thread }: { thread?: string }) {
             " flex-col min-h-0 border-r border-border"
           }
         >
+          <div className="inbox-heading flex items-center gap-3 mb-3 px-2">
+            <MessageCircleMore className="text-primary" size={22} />
+            <h1 className="text-headline-sm">Messages</h1>
+            <Link
+              prefetch={false}
+              className="company-button new-inquiry ml-auto inline-flex gap-1 items-center text-label-md text-primary"
+              href="/marketplace"
+              title="Select a material, then contact its seller"
+            >
+              <Plus size={15} />
+              New inquiry
+            </Link>
+          </div>
           <label className="m-4 flex items-center gap-2 rounded border border-border px-3 py-2 text-text-secondary">
             <Search size={17} />
             <input
@@ -135,6 +180,7 @@ export default function Inbox({ thread }: { thread?: string }) {
               <Link
                 key={row.id}
                 href={"/messages/" + row.id}
+                onClick={switchConversation}
                 prefetch={false}
                 aria-current={thread === row.id ? "page" : undefined}
                 className={
@@ -200,8 +246,8 @@ export default function Inbox({ thread }: { thread?: string }) {
             )}
           </div>
         </section>
-        {thread ? (
-          <Conversation key={thread} id={thread} />
+        {active ? (
+          <Conversation key={thread} entry={active} />
         ) : (
           <div className="hidden md:flex flex-col gap-3 items-center justify-center bg-surface-subtle text-center p-6">
             <MessagesSquare size={42} className="text-primary" />

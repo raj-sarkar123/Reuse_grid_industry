@@ -6,7 +6,7 @@ import { workspace } from "@/features/company/data";
 import { inventory, size } from "@/features/listings/data";
 import { photoUrl, statuses, priceLabel } from "@/features/listings/schema";
 import Actions from "@/features/listings/Actions";
-export const metadata = { title: "My Listings — ReUseGrid" };
+export const metadata = { title: "My Listings — REVOLTA" };
 export default async function Page({
   searchParams,
 }: {

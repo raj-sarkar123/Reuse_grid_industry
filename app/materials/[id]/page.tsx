@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
     id !== item.slug
   )
     return {
-      title: "Material details — ReUseGrid",
+      title: "Material details — REVOLTA",
       robots: { index: false, follow: false },
     };
   const title =
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props) {
     item.company.name +
     " · " +
     item.slug.slice(-8) +
-    " — ReUseGrid";
+    " — REVOLTA";
   const description = item.description.replace(/\s+/g, " ").slice(0, 160);
   const url = base + "/materials/" + item.slug;
   return {

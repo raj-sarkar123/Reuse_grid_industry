@@ -1,6 +1,6 @@
 import { schemas } from "@/features/account/validation";
 import { failure, logout, perform } from "@/lib/auth/operations";
-import { throttle } from "@/lib/security/rate-limit";
+import { throttle, reserveResend } from "@/lib/security/rate-limit";
 import { siteOrigin } from "@/lib/security/origin";
 async function readPayload(request: Request) {
   const reader = request.body?.getReader();
@@ -47,10 +47,18 @@ export async function POST(
     const parsed = schemas[mode].safeParse(await readPayload(request));
     const email =
       parsed.success && "email" in parsed.data ? parsed.data.email : undefined;
-    const retry = await throttle(mode, request.headers, email);
-    if (retry) return failure("RATE_LIMIT_EXCEEDED", 429, retry);
+    const {wait,cooldown} = mode === "resend"
+      ? await reserveResend(request.headers,email)
+      : {wait:await throttle(mode,request.headers,email),cooldown:0};
+    if (wait) return failure("RATE_LIMIT_EXCEEDED",429,wait);
     if (!parsed.success) return failure("INVALID_INPUT");
-    return await perform(mode, parsed.data, origin);
+    const until = Date.now() + cooldown * 1000;
+    const response = await perform(mode,parsed.data,origin);
+    if (cooldown) {
+      const remaining = Math.ceil((until-Date.now())/1000);
+      if (remaining > 0) response.headers.set("X-Resend-Cooldown",String(remaining));
+    }
+    return response;
   } catch {
     return failure("UNAVAILABLE", 503);
   }

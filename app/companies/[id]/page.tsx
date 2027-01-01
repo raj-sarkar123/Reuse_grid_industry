@@ -1,3 +1,6 @@
+import MapsLink from "@/components/MapsLink";
+import { getCurrentUser } from "@/lib/auth/guards";
+import { navigationIdentity } from "@/features/company/data";
 import Photo from "@/features/marketplace/Photo";
 import { StatePanel } from "@/components/StatePanel";
 import { z } from "zod";
@@ -8,7 +11,7 @@ import Navigation from "@/components/Navigation";
 import Summary from "@/features/company/Summary";
 import { publicClient, publicCompany } from "@/features/company/data";
 import { MapPreview } from "@/features/company/LocationPicker";
-export const metadata = { title: "Company profile — ReUseGrid" };
+export const metadata = { title: "Company profile — REVOLTA" };
 export default async function Page({
   params,
 }: {
@@ -16,12 +19,12 @@ export default async function Page({
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const company = await publicCompany(id);
+  const [company, identity, { data: materials, error }] = await Promise.all([
+    publicCompany(id),
+    getCurrentUser().then((user) => (user ? navigationIdentity() : undefined)),
+    publicClient().rpc("company_materials", { company_id: id }),
+  ]);
   if (!company) notFound();
-  const { data: materials, error } = await publicClient().rpc(
-    "company_materials",
-    { company_id: id },
-  );
   const {
     website,
     description,
@@ -37,7 +40,10 @@ export default async function Page({
     <>
       <Navigation active="/companies" />
       <main className="company-shell">
-        <Summary company={company} />
+        <Summary
+          company={company}
+          editable={identity?.editable && identity.id === id}
+        />
         <div className="grid lg:grid-cols-2 gap-8">
           <section className="company-panel break-words">
             <h2 className="text-headline-sm border-b border-border pb-3">
@@ -76,6 +82,11 @@ export default async function Page({
               {city}, {state}, {country} · Approximate location
             </p>
             <MapPreview point={{ latitude, longitude }} />
+            <MapsLink
+              latitude={latitude}
+              longitude={longitude}
+              address={[city, state, country].filter(Boolean).join(", ")}
+            />
           </section>
         </div>
         <section className="company-panel">

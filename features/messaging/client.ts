@@ -2,6 +2,23 @@
 import { useEffect, useRef, useState } from "react";
 import type { Command } from "./schema";
 import type { Signal } from "./types";
+export class AccessError extends Error {}
+export function switchConversation(
+  e: import("react").MouseEvent<HTMLAnchorElement>,
+) {
+  if (
+    e.defaultPrevented ||
+    e.button !== 0 ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey
+  )
+    return;
+  e.preventDefault();
+  const path = e.currentTarget.pathname;
+  if (path !== location.pathname) window.history.pushState(null, "", path);
+}
 export async function api<T>(
   command: Command,
   signal?: AbortSignal,
@@ -14,6 +31,8 @@ export async function api<T>(
     signal,
   });
   const result = await response.json();
+  if ([401, 403, 404].includes(response.status))
+    throw new AccessError(result.message || "Conversation unavailable.");
   if (!response.ok)
     throw Error(result.message || "Could not complete your request.");
   return result;

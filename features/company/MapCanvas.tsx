@@ -31,6 +31,10 @@ export default function MapCanvas({
         const instance = new gl.Map({
           container: host.current,
           ...mapOptions,
+          ...(!pickup &&
+          mapOptions.style === "https://tiles.openfreemap.org/styles/positron"
+            ? { style: "https://tiles.openfreemap.org/styles/bright" }
+            : {}),
           center: [15, 20],
           zoom: 1.6,
 
@@ -47,7 +51,7 @@ export default function MapCanvas({
         instance.on("load", () => {
           if (!disposed) setFailed(false);
         });
-        const pin = new gl.Marker({ draggable: editable, color: "#172B35" });
+        const pin = new gl.Marker({ draggable: editable, color: "#00694b" });
         marker.current = pin;
         function select(pos: { lat: number; lng: number }) {
           move.current?.({

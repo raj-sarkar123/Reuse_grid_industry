@@ -4,7 +4,7 @@ import { StatePanel } from "@/components/StatePanel";
 import Navigation from "@/components/Navigation";
 import CompanyProfile from "@/features/company/CompanyProfile";
 import { onboarding } from "@/features/company/data";
-export const metadata = { title: "Create company — ReUseGrid" };
+export const metadata = { title: "Create company — REVOLTA" };
 export default async function Page() {
   const ready = await onboarding();
   const profile = ready ? await getCurrentProfile() : null;

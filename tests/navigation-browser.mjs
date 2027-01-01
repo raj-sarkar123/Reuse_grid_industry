@@ -10,7 +10,7 @@ import { add, bundle } from "./fixtures/components.mjs";
 const req = createRequire(import.meta.url);
 bundle.set(
   resolve("features/company/data.ts"),
-  'exports.navigationName=async()=>"Northern Steel Works"',
+  'exports.navigationIdentity=async()=>({name:"Northern Steel Works",id:"company-id"})',
 );
 bundle.set(resolve("lib/supabase/session.ts"), "exports.isSession=()=>true");
 const entries = [
@@ -30,7 +30,9 @@ const script = `
 const modules={${[...bundle].map(([k, v]) => JSON.stringify(k) + ":(module,exports,require)=>{" + v + "\n}").join(",")}},cache={};
 function require(k){if(cache[k])return cache[k].exports;const m=cache[k]={exports:{}};modules[k](m,m.exports,require);return m.exports}
 const [react,client,nav,journey]=${JSON.stringify(entries)},h=require(react).createElement;
+modules["next/form"]=m=>m.exports="form";
 modules["next/link"]=m=>m.exports=({children,prefetch,...props})=>h("a",props,children);
+const linkModule=modules["next/link"];modules["next/link"]=m=>{linkModule(m);m.exports.useLinkStatus=()=>({pending:false})};
 modules["next/navigation"]=m=>m.exports={usePathname:()=>"/dashboard"};
 modules["next/headers"]=m=>m.exports={cookies:async()=>({getAll:()=>[{value:"fixture"}]})};
 window.EventSource=class{constructor(){window.stream=this}close(){}};
@@ -43,7 +45,7 @@ try {
   const p = await b.newPage();
   p.setDefaultTimeout(8000);
   const errors = [];
-  p.on("pageerror", (e) => errors.push(e.message)&&console.log(e.message));
+  p.on("pageerror", (e) => errors.push(e.message) && console.log(e.message));
   await p.route("**/*", (r) =>
     r.fulfill({
       contentType: "text/html",
@@ -78,7 +80,7 @@ try {
       await p
         .locator("#mobile a")
         .evaluateAll((as) => as.map((a) => a.getAttribute("href"))),
-      ["/dashboard", "/dashboard#activity", "/listings", "/company/profile"],
+      ["/dashboard", "/listings", "/companies/company-id"],
     );
     await p.getByLabel("Sign out").waitFor();
     assert.ok(

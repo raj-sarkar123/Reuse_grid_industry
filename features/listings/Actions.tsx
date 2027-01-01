@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { statuses } from "./schema";
 export default function Actions({
   item,
@@ -9,7 +10,10 @@ export default function Actions({
   item?: { id: string; title: string; version: number; status: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const [transitioning, transition] = useTransition();
+  const [writing, setBusy] = useState(false);
+  const busy = writing || transitioning;
   const [error, setError] = useState("");
   async function run(action: string) {
     if (busy) return;
@@ -33,14 +37,18 @@ export default function Actions({
         return;
       }
       const url = new URL(window.location.href);
-      if (compact) {
-        window.location.replace("/dashboard");
-        return;
-      }
       url.searchParams.delete("saved");
       if (data.pending) url.searchParams.set("pending", "1");
       else url.searchParams.delete("pending");
-      window.location.replace(url.href);
+      const target = compact
+        ? "/dashboard"
+        : url.pathname + url.search + url.hash;
+      transition(() => {
+        if (target === location.pathname + location.search + location.hash)
+          router.refresh();
+        else router.replace(target, { scroll: false });
+      });
+      setBusy(false);
     } catch {
       setBusy(false);
       setError("Unable to confirm the change. Refresh to check the listing.");

@@ -1,6 +1,12 @@
 import Brand from "./Brand";
 import Link from "next/link";
-export default function Footer() {
+import { cookies } from "next/headers";
+import { isSession } from "@/lib/supabase/session";
+import { navigationIdentity } from "@/features/company/data";
+
+export default async function Footer() {
+  const signedIn = (await cookies()).getAll().some(c => c.value && isSession(c.name));
+  const identity = signedIn ? await navigationIdentity() : undefined;
   return (
     <footer className="site-footer">
       <div>
@@ -21,7 +27,7 @@ export default function Footer() {
         Account: [
           ["Company login", "/login"],
           ["Register", "/signup"],
-          ["Company profile", "/company/profile"],
+          ["Company profile", identity?.id ? "/companies/" + identity.id : "/company/profile"],
         ],
       }).map(([name, links]) => (
         <nav aria-label={name} key={name}>
@@ -34,7 +40,8 @@ export default function Footer() {
         </nav>
       ))}
       <div className="col-span-full border-t border-border pt-5 flex justify-between">
-        <span>© {new Date().getFullYear()} ReUseGrid</span>
+        <span>© {new Date().getFullYear()} REVOLTA</span>
+        <span>Designed &amp; Developed by Raj Sarkar</span>
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>

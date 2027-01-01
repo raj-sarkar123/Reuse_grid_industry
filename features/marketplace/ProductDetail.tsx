@@ -1,3 +1,4 @@
+import MapsLink from "@/components/MapsLink";
 import { StatePanel } from "@/components/StatePanel";
 import { MapPreview } from "@/features/company/LocationPicker";
 import Gallery from "@/features/listings/Gallery";
@@ -185,20 +186,21 @@ export default async function ProductDetail({ item }: { item: Listing }) {
                     : "Pickup pin"}{" "}
                   · {item.latitude}, {item.longitude}
                 </p>
-                {item.status === "available" && (
-                  <Link
-                    prefetch={false}
-                    className="company-button self-start"
-                    href={"/explore?material=" + encodeURIComponent(item.slug)}
-                  >
-                    View on Global Map
-                  </Link>
-                )}
+                <MapsLink latitude={item.latitude} longitude={item.longitude} />
               </>
             ) : (
               <StatePanel title="No public pickup pin">
                 The seller keeps the pickup pin private. Use the city and region
                 above to plan your search.
+                <MapsLink
+                  address={[
+                    item.pickup_city,
+                    item.pickup_state,
+                    item.pickup_country,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                />
               </StatePanel>
             )}
           </section>

@@ -17,7 +17,7 @@
 | Login | 5/minute | 5/minute |
 | Signup | 5/hour | 5/hour |
 | Forgot password | 3/15 minutes | 3/15 minutes |
-| Resend | 3/15 minutes | 3/15 minutes |
+| Resend | 5 attempts, then 120 seconds | 5 attempts, then 120 seconds |
 | Reset | 5/15 minutes | Recovery proof required |
 
 Limits live in lib/security/rate-limit.ts. Redis uses sliding windows and separate HMAC-derived keys per operation for the trusted IP and normalized email. A denial returns HTTP 429 with Retry-After in seconds. Backend failures and timeouts fail closed with 503. Development-only local mode resets on restart. Supabase's independent Auth and outbound mail limits must remain enabled.

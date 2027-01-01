@@ -1,4 +1,6 @@
 "use client";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
@@ -86,6 +88,8 @@ export default function ListingForm({
     },
   });
   const id = useRef(l?.id);
+  const router = useRouter();
+  const [leaving, transition] = useTransition();
   const lock = useRef(false);
   const initial = l ? { longitude: l.longitude, latitude: l.latitude } : null;
   const [point, confirm] = useState<Point | null>(initial);
@@ -156,7 +160,7 @@ export default function ListingForm({
     );
   }
   const submit = handleSubmit(async (values, e) => {
-    if (lock.current) return;
+    if (lock.current || leaving) return;
     const intent = (e?.nativeEvent as SubmitEvent)?.submitter?.getAttribute(
       "value",
     );
@@ -214,8 +218,8 @@ export default function ListingForm({
         if (x.file) body.append("photo", x.file, "material");
       });
       const { pending } = await upload(body, setProgress);
-      window.location.replace(
-        "/listings?saved=1" + (pending ? "&pending=1" : ""),
+      transition(() =>
+        router.replace("/listings?saved=1" + (pending ? "&pending=1" : "")),
       );
     } catch (e) {
       setErrors({ form: e instanceof Error ? e.message : "Save failed." });
@@ -234,7 +238,10 @@ export default function ListingForm({
         Describe your material, its availability and where it can be collected.
       </p>
       <form noValidate onSubmit={submit}>
-        <fieldset disabled={isSubmitting} className="min-w-0 grid gap-6">
+        <fieldset
+          disabled={leaving || isSubmitting}
+          className="min-w-0 grid gap-6"
+        >
           <Panel title="Basic Information">
             {field("title", "Material title")}
             <div className={grid}>

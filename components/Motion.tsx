@@ -9,8 +9,9 @@ export default function Motion() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const bar = document.querySelector<HTMLElement>(".site-bar[data-home]");
     const update = () => {
-      if (bar)
-        bar.toggleAttribute("data-solid", scrollY > window.innerHeight * 0.65);
+      if (!bar) return;
+      bar.toggleAttribute("data-solid", scrollY > window.innerHeight * 0.65);
+      bar.style.setProperty("--brand-offset", -Math.min(Math.max(scrollY, 0), 180) + "px");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

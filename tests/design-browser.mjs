@@ -25,6 +25,15 @@ try {
     );
     await p.screenshot({ path: "test-results/ui-" + name + ".png" });
   }
+  async function checkMapDestination() {
+    const link = p.getByRole("link", { name: /View on Google Maps/ }).first();
+    const url = new URL(await link.getAttribute("href"));
+    assert.equal(url.origin + url.pathname, "https://www.google.com/maps/search/");
+    assert.equal(url.searchParams.get("api"), "1");
+    assert.ok(url.searchParams.get("query")?.trim());
+    assert.equal(await link.getAttribute("target"), "_blank");
+    assert.match(await link.getAttribute("rel"), /noopener/);
+  }
   await p.goto(base);
   await p.waitForSelector('.orbit[data-stage="ready"]');
   const globe = p.locator(".planet canvas");
@@ -52,6 +61,22 @@ try {
   await p.getByText("02 / 02").waitFor();
   await check("works");
   await p.getByRole("button", { name: "Previous photograph" }).click();
+  await p.locator(".figures").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(1500);
+  assert.deepEqual(await p.locator(".figures dd").allTextContents(), [
+    "1,284",
+    "418",
+    "34",
+    "8",
+  ]);
+  assert.equal(await p.locator("#faq details").count(), 6);
+  const questions = p.locator("#faq summary");
+  await questions.first().click();
+  await p.locator("#faq details[open] p").waitFor();
+  await questions.nth(1).click();
+  assert.equal(await p.locator("#faq details[open]").count(), 1);
+  await questions.nth(1).click();
+  assert.equal(await p.locator("#faq details[open]").count(), 0);
   for (const [step, progress] of [
     [1, 0.37],
     [2, 0.7],
@@ -121,6 +146,7 @@ try {
     await p.goto(base + (await material.getAttribute("href")));
     await p.locator("main h1").waitFor();
     await check("public-material");
+    await checkMapDestination();
     const button = p.getByRole("button", { name: "Contact Seller" });
     if (await button.count()) {
       await button.click();
@@ -134,6 +160,7 @@ try {
     await p.goto(base + url);
     await p.locator("main h1").waitFor();
     await check("company-phone");
+    await checkMapDestination();
     await p.setViewportSize({ width: 1366, height: 820 });
     await check("company");
   }

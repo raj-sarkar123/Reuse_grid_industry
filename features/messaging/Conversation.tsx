@@ -4,17 +4,29 @@ import Link from "next/link";
 import { ArrowLeft, Send, ArrowDown } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { useTyping } from "./useTyping";
-import { useThread } from "./useThread";
-import { useSubmit, when } from "./client";
-import MaterialCard from "./MaterialCard";
-export default function Conversation({ id }: { id: string }) {
+import { useThread, type ThreadEntry } from "./useThread";
+import { switchConversation, when } from "./client";
+import Photo from "../marketplace/Photo";
+import { priceLabel } from "../listings/schema";
+export default function Conversation({ entry }: { entry: ThreadEntry }) {
+  const id = entry.id;
   const { typing, notify } = useTyping(id);
-  const { data, error, older, loadOlder, sync, mark } = useThread(id);
-  const [draft, write] = useState(""),
-    [away, setAway] = useState(false);
-  const { busy, error: sendError, send } = useSubmit();
+  const {
+    data,
+    error,
+    older,
+    loadOlder,
+    sync,
+    mark,
+    send,
+    busy,
+    draft,
+    write,
+    sendError,
+  } = useThread(entry);
+  const [away, setAway] = useState(entry.scroll !== undefined);
   const region = useRef<HTMLDivElement>(null),
-    follow = useRef(true),
+    follow = useRef(entry.scroll === undefined),
     position = useRef({ height: 0, top: 0, before: 0 });
   const first = data?.messages[0]?.seq,
     last = data?.messages.at(-1)?.seq;
@@ -26,6 +38,13 @@ export default function Conversation({ id }: { id: string }) {
     setAway(false);
     void mark();
   }
+  useLayoutEffect(() => {
+    const box = region.current;
+    if (box && entry.scroll !== undefined) box.scrollTop = entry.scroll;
+    return () => {
+      if (box) entry.scroll = follow.current ? undefined : box.scrollTop;
+    };
+  }, [entry, !!data]);
   useLayoutEffect(() => {
     const box = region.current;
     if (!box) return;
@@ -67,6 +86,7 @@ export default function Conversation({ id }: { id: string }) {
         <Link
           aria-label="Back to conversations"
           href="/messages"
+          onClick={switchConversation}
           className="text-primary md:hidden"
         >
           <ArrowLeft size={20} />
@@ -118,8 +138,38 @@ export default function Conversation({ id }: { id: string }) {
       )}
       {data && (
         <>
-          <div className="px-3 py-2 max-h-[28%] overflow-auto shrink-0">
-            <MaterialCard item={data.material} available={data.available} />
+          <div className="thread-band">
+            {data.available && data.material.image && (
+              <div className="thread-photo">
+                <Photo src={data.material.image} alt="" eager />
+              </div>
+            )}
+            <details className="thread-context">
+              <summary>
+                <span>
+                  <strong>{data.material.title}</strong> ·{" "}
+                  {data.material.category}
+                  <br />
+                  {data.material.quantity} {data.material.unit} ·{" "}
+                  {priceLabel(data.material)}
+                </span>
+              </summary>
+              <p>
+                Supplier · {data.material.seller}
+                <br />
+                {data.subject} · {data.status}
+              </p>
+            </details>
+            {data.available ? (
+              <Link
+                className="thread-link"
+                href={"/materials/" + data.material.slug}
+              >
+                View material ↗
+              </Link>
+            ) : (
+              <span className="thread-link">Listing unavailable</span>
+            )}
           </div>
           <div
             ref={region}
@@ -189,18 +239,7 @@ export default function Conversation({ id }: { id: string }) {
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (!draft.trim()) return;
-                if (
-                  await send({
-                    action: "reply",
-                    thread: id,
-                    body: draft.trim(),
-                  })
-                ) {
-                  write("");
-                  follow.current = true;
-                  await sync();
-                  bottom();
-                }
+                if (await send()) bottom();
               }}
             >
               {sendError && (
@@ -213,7 +252,7 @@ export default function Conversation({ id }: { id: string }) {
                   className="company-input resize-none flex-1 min-w-0"
                   aria-label="Message"
                   placeholder="Write a reply…"
-                  rows={2}
+                  rows={1}
                   required
                   maxLength={5000}
                   disabled={busy}

@@ -1,6 +1,7 @@
 import featured from "./featured.demo.json";
 import Link from "next/link";
-import MaterialCard from "@/components/MaterialCard";
+import Snapshot from "./Snapshot";
+import FAQ from "./FAQ";
 import Footer from "@/components/Footer";
 import Journey from "./Journey";
 import Hero from "./Hero";
@@ -20,26 +21,6 @@ const process = [
     "Agree on the details",
     "Send a quantity request to the seller. Keep specifications, timing and collection arrangements in one conversation.",
     "/messages",
-  ],
-];
-const recent = [
-  [
-    "wood",
-    "Birch plywood offcuts",
-    "NordHolz Logistics",
-    "Rotterdam, Netherlands",
-  ],
-  [
-    "rubber",
-    "Vulcanized EPDM sheet trim rolls",
-    "Deccan Elastomers",
-    "Chennai, India",
-  ],
-  [
-    "glass",
-    "Sorted clear float glass cullet",
-    "Kansai Glassworks Co.",
-    "Osaka, Japan",
   ],
 ];
 export default function Landing() {
@@ -97,7 +78,7 @@ export default function Landing() {
         <section id="how-it-works" className="process">
           <div className="spread">
             <p className="kicker">
-              <i /> How ReUseGrid works
+              <i /> How REVOLTA works
             </p>
             <h2 className="text-editorial" data-reveal>
               From surplus
@@ -117,64 +98,20 @@ export default function Landing() {
           </div>
         </section>
         <section className="spread">
-          <div className="spread-title" data-reveal>
-            <div>
-              <p className="kicker">Sample inventory</p>
-              <h2>Featured materials</h2>
-            </div>
-            <Link href="/marketplace">
-              Browse all materials <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3" data-reveal>
-            {featured.map((item) => (
-              <MaterialCard key={item.title} item={item} featured />
-            ))}
-          </div>
-          <div className="spread-title">
-            <h2>Recently added</h2>
-            <span className="kicker">Demo listings</span>
-          </div>
-          <div className="lots" data-reveal>
-            {recent.map(([image, title, company, place]) => (
-              <Link data-step key={image} href="/materials/demo">
-                <img loading="lazy" alt="" src={"/demo/" + image + ".webp"} />
-                <div>
-                  <h3>{title}</h3>
-                  <p>{company}</p>
-                </div>
-                <span>{place}</span>
-                <ArrowUpRight />
-              </Link>
-            ))}
-          </div>
-          <p className="kicker mt-20">Platform snapshot · Demo metrics</p>
-          <dl className="figures" data-reveal>
-            {[
-              ["1,284", "Available listings"],
-              ["418", "Companies"],
-              ["34", "Countries"],
-              ["8", "Material categories"],
-            ].map(([v, k]) => (
-              <div key={k} data-step>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="kicker">Platform snapshot · Demo metrics</p>
+          <Snapshot />
         </section>
+        <FAQ />
         <section className="outro">
           <div data-reveal>
             <h2 className="text-editorial">
-              What could another
-              <br />
-              company use?
+              Ready to give materials a second life?
             </h2>
             <Link
+              href="/signup"
               className="company-button inline-flex items-center gap-5 mt-8"
-              href="/listings/new"
             >
-              List a material <ArrowUpRight size={18} />
+              Register your company <ArrowUpRight size={18} />
             </Link>
           </div>
         </section>

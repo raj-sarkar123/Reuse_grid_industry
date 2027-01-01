@@ -36,10 +36,11 @@ export async function GET(request: Request) {
       if (event === "PASSWORD_RECOVERY") recoveryEvent = true;
     });
     const flowId = params.get("sb_flow_id") ?? undefined;
-    const { data, error } = await client.auth.exchangeCodeForSession(code, {
-      flowId,
-    });
-    subscription.unsubscribe();
+    const { data, error } = await client.auth
+      .exchangeCodeForSession(code, {
+        flowId,
+      })
+      .finally(() => subscription.unsubscribe());
     if (error || !data.session || !data.user.email_confirmed_at)
       return expired();
     // Recovery has its own PKCE verifier and short-lived cookie namespace.
@@ -48,7 +49,13 @@ export async function GET(request: Request) {
       await markRecovery(data.session.access_token);
       return send("/reset-password");
     }
-    return send("/dashboard?status=verified");
+    const { data: membership, error: lookup } = await client
+      .from("organization_members")
+      .select("organization_id")
+      .maybeSingle();
+    return send(
+      membership && !lookup ? "/dashboard?status=verified" : "/company/profile",
+    );
   } catch {
     return expired();
   }

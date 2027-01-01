@@ -1,6 +1,10 @@
 import { StatePanel } from "@/components/StatePanel";
 import Link from "next/link";
 import {
+  Package,
+  CircleCheck,
+  Clock,
+  ShoppingCart,
   Mail,
   ArrowRight,
   Building2,
@@ -44,32 +48,37 @@ function Stats({ counts: c }: { counts: Summary["counts"] }) {
             ],
             ["Sold", c.sold_listings, "?status=sold", "text-on-surface"],
           ] as const
-        ).map(([label, value, path, color]) => (
-          <Link
-            key={label}
-            href={"/listings" + path}
-            prefetch={false}
-            className={
-              card +
-              " p-4 sm:p-gutter-lg flex flex-col gap-1 hover:border-primary"
-            }
-          >
-            <span className="text-body-sm text-text-secondary">{label}</span>
-            <strong className={"text-headline-lg tabular-nums " + color}>
-              {value.toLocaleString("en-US")}
-            </strong>
-            <span aria-hidden="true" className="meter">
-              <span
-                className={color}
-                style={{
-                  width:
-                    (c.total_listings ? (100 * value) / c.total_listings : 0) +
-                    "%",
-                }}
-              />
-            </span>
-          </Link>
-        ))}
+        ).map(([label, value, path, color], i) => {
+          const Icon = [Package, CircleCheck, Clock, ShoppingCart][i];
+          return (
+            <Link
+              key={label}
+              href={"/listings" + path}
+              prefetch={false}
+              className={
+                card +
+                " p-4 sm:p-gutter-lg flex flex-col gap-1 hover:border-primary"
+              }
+            >
+              <Icon className={"stat-icon " + color} />
+              <span className="text-body-sm text-text-secondary">{label}</span>
+              <strong className={"text-headline-lg tabular-nums " + color}>
+                {value.toLocaleString("en-US")}
+              </strong>
+              <span aria-hidden="true" className="meter">
+                <span
+                  className={color}
+                  style={{
+                    width:
+                      (c.total_listings
+                        ? (100 * value) / c.total_listings
+                        : 0) + "%",
+                  }}
+                />
+              </span>
+            </Link>
+          );
+        })}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-body-sm text-text-secondary">
         Total also includes

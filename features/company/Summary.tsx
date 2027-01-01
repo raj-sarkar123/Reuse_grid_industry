@@ -20,9 +20,11 @@ export function CompanyLogo({ company }: { company: PublicCompany }) {
 export default function Summary({
   company,
   owner = false,
+  editable = false,
 }: {
   company: PublicCompany;
   owner?: boolean;
+  editable?: boolean;
 }) {
   return (
     <section className="identity bg-surface-card border border-border rounded-md p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -51,6 +53,11 @@ export default function Summary({
           )}
         </div>
       </div>
+      {editable && (
+        <Link href="/company/profile" className="company-button">
+          Edit Company Profile
+        </Link>
+      )}
       {owner && (
         <Link
           href={"/companies/" + company.id}

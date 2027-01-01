@@ -4,8 +4,8 @@ import { sessionClient } from "./session";
 export async function getServerClient({
   writable = false,
   recovery = false,
-  remember,
-}: { writable?: boolean; recovery?: boolean; remember?: boolean } = {}) {
+  remember, onThrottle,
+}: { writable?: boolean; recovery?: boolean; remember?: boolean; onThrottle?: (retryAfter: string | null) => void } = {}) {
   const store = await cookies();
   return sessionClient(
     () => store.getAll(),
@@ -14,6 +14,6 @@ export async function getServerClient({
       if (writable) store.set(name, value, options);
     },
     recovery,
-    remember,
+    remember,onThrottle,
   );
 }

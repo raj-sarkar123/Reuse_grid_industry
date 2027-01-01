@@ -1,7 +1,7 @@
 import Landing from "@/features/landing/Landing";
 import Navigation from "@/components/Navigation";
 export const metadata = {
-  title: "ReUseGrid \u2014 Give Industrial Materials a Second Life",
+  title: "REVOLTA \u2014 Give Industrial Materials a Second Life",
 };
 export default async function Page({
   searchParams,

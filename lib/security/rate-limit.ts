@@ -37,7 +37,7 @@ export const limits = {
   login: [5, 60],
   signup: [5, 3600],
   forgot: [3, 900],
-  resend: [3, 900],
+  resend: [5, 120],
   reset: [5, 900],
   create: [3, 3600],
   update: [20, 3600],
@@ -85,6 +85,7 @@ export async function throttle(
   headers: Headers,
   email?: string,
 ) {
+  if (action === "resend") return (await reserveResend(headers, email)).wait;
   return limitKeys(action, [
     "ip:" + clientIp(headers),
     ...(email ? ["account:" + email] : []),
@@ -121,8 +122,7 @@ async function providerBudget() {
     (await limitKeys("geoDaily", ["provider"]))
   );
 }
-async function limitKeys(action: Action, keys: string[]) {
-  const [max, seconds] = limits[action];
+function storage() {
   const url = process.env.UPSTASH_REDIS_REST_URL,
     token = process.env.UPSTASH_REDIS_REST_TOKEN;
   const dev = process.env.NODE_ENV === "development" && !url && !token;
@@ -132,16 +132,72 @@ async function limitKeys(action: Action, keys: string[]) {
     (!dev && (!url?.startsWith("https://") || !token || secret.length < 32))
   )
     throw Error("Rate limiter unavailable");
-  const limiter = dev
+  return {
+    redis: dev ? null : new Redis({ url: url!, token: token!, retry: false }),
+    digest: (key:string) => createHmac("sha256", secret).update(key).digest("hex"),
+  };
+}
+
+// Reserve both budgets together. Expiry starts again with each admitted request,
+// including the fifth. Blocked requests never extend the cooldown.
+const reserveScript = `
+local wait, used = 0, 0
+for _, key in ipairs(KEYS) do
+  if tonumber(redis.call("GET", key) or "0") >= tonumber(ARGV[1]) then
+    wait = math.max(wait, redis.call("PTTL", key), 1)
+  end
+end
+if wait > 0 then return {math.ceil(wait / 1000), 0} end
+for _, key in ipairs(KEYS) do
+  used = math.max(used, redis.call("INCR", key))
+  redis.call("EXPIRE", key, ARGV[2])
+end
+return {0, used}
+`;
+
+export async function reserveResend(headers: Headers, email?: string) {
+  const [max, seconds] = limits.resend;
+  const {redis,digest} = storage();
+  const keys = ["ip:" + clientIp(headers), ...(email ? ["account:" + email] : [])]
+    .map(key => "reusegrid:{resend}:" + digest(key));
+  let wait = 0, used = 0;
+  if (redis) {
+    const result = await redis.eval(reserveScript,keys,[max,seconds]);
+    if (!Array.isArray(result) || result.length !== 2 || !result.every(Number.isSafeInteger)) throw Error("Resend limiter unavailable");
+    [wait,used] = result;
+  } else {
+    const now = Date.now();
+    if (local.size > 5000) {
+      for (const [k,times] of local) if (times.at(-1)! < now - 86400000) local.delete(k);
+    }
+    const buckets = keys.map(key => {
+      const times = local.get(key) ?? [];
+      const remaining = (times.at(-1) ?? -Infinity) + seconds * 1000 - now;
+      if (times.length >= max) wait = Math.max(wait,Math.ceil(remaining / 1000));
+      return remaining > 0 ? times : [];
+    });
+    if (!wait) keys.forEach((key,i) => {
+      const next = [...buckets[i],now];
+      used = Math.max(used,next.length);
+      local.set(key,next);
+    });
+  }
+  return {wait, cooldown: used === max ? seconds : 0};
+}
+
+async function limitKeys(action: Action, keys: string[]) {
+  const [max, seconds] = limits[action];
+  const {redis,digest} = storage();
+  const limiter = !redis
     ? null
     : new Ratelimit({
-        redis: new Redis({ url: url!, token: token!, retry: false }),
+        redis,
         prefix: "reusegrid:" + action,
         limiter: Ratelimit.slidingWindow(max, `${seconds} s`),
         timeout: 2500,
       });
   for (const key of keys) {
-    const id = createHmac("sha256", secret).update(key).digest("hex");
+    const id = digest(key);
     if (!limiter) {
       const wait = developmentLimit(action + id, max, seconds);
       if (wait) return wait;

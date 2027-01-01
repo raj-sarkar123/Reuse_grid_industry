@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
+  MapPin,
   ArrowDown,
   ArrowUpRight,
   RotateCcw,
@@ -23,7 +24,8 @@ export default function Hero() {
       current = 78,
       stopped = false,
       draw: ReturnType<typeof globe> | undefined;
-    function update() {
+    let last = 0;
+    function update(now: number) {
       frame = 0;
       const scroll = reduced.matches
         ? 0
@@ -31,13 +33,22 @@ export default function Hero() {
             1,
             Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight),
           );
-      if (scroll >= 1) return;
+      if (scroll >= 1) {
+        last = 0;
+        return;
+      }
+      const auto =
+        !reduced.matches &&
+        drag.current === null &&
+        !hero.querySelector(".planet :focus-visible,.hub:hover");
+      if (auto && last) longitude.current += Math.min(80, now - last) * 0.002;
+      last = now;
       hero.style.setProperty("--rise", scroll * 160 + "px");
       hero.style.setProperty("--drift", scroll * 85 + "px");
       const target = longitude.current + scroll * 44;
       current += reduced.matches ? target - current : (target - current) * 0.19;
       draw?.(current);
-      if (Math.abs(target - current) > 0.05) schedule();
+      if (auto || Math.abs(target - current) > 0.05) schedule();
     }
     function schedule() {
       if (!frame && !stopped) frame = requestAnimationFrame(update);
@@ -59,9 +70,19 @@ export default function Hero() {
         if (!stopped) hero.dataset.stage = "fallback";
       });
 
+    hero.addEventListener("pointerleave", schedule);
+    canvas.parentElement!.addEventListener("pointerleave", schedule);
+    hero.addEventListener("pointerout", schedule);
+    hero.addEventListener("focusout", schedule);
+    reduced.addEventListener("change", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
       stopped = true;
+      hero.removeEventListener("pointerleave", schedule);
+      canvas.parentElement?.removeEventListener("pointerleave", schedule);
+      hero.removeEventListener("pointerout", schedule);
+      hero.removeEventListener("focusout", schedule);
+      reduced.removeEventListener("change", schedule);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
     };
@@ -82,13 +103,12 @@ export default function Hero() {
         } else if (
           e.pointerType === "mouse" &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-          Math.abs(longitude.current - 78) < 6 &&
           !(e.target as Element).closest("a,button")
         )
-          turn(78 + 10 * (e.clientX / innerWidth - 0.5));
+          turn(longitude.current + 8 * (e.movementX / innerWidth));
       }}
     >
-      <h1>ReUseGrid</h1>
+      <h1>REVOLTA</h1>
       <div className="planet">
         <img hidden src="/industry/earth.webp" fetchPriority="high" alt="" />
         <canvas
@@ -112,7 +132,10 @@ export default function Hero() {
             drag.current = e.clientX;
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
-          onLostPointerCapture={() => (drag.current = null)}
+          onLostPointerCapture={() => {
+            drag.current = null;
+            move.current();
+          }}
         />
         {hubs.map(([name, lon, lat]) => (
           <Link
@@ -128,19 +151,20 @@ export default function Hero() {
         ))}
       </div>
       <div className="orbit-intro">
-        <p className="kicker">
-          <i /> Global material exchange
-        </p>
+        <p className="kicker">Global material exchange</p>
         <h2>
           Industrial surplus, <br />
           back in use.
         </h2>
       </div>
       <div className="orbit-actions action-pair">
+        <Link href="/explore">
+          <MapPin size={17} />
+          Explore map
+        </Link>
         <Link href="/marketplace">
           Browse materials <ArrowUpRight size={17} />
         </Link>
-        <Link href="/explore">Explore map</Link>
       </div>
       <div className="orbit-foot">
         <a href="#journey">

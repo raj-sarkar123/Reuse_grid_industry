@@ -113,14 +113,7 @@ try {
   assert.equal(await canvas.evaluate((el) => el === window.firstCanvas), true);
   assert.equal(requests, count);
   assert.equal(locations, initialLocations);
-  await btn("Use current location").click();
-  await btn("Use my location").click();
-  await p
-    .getByText(
-      /Location permission denied|Location unavailable|Location timed out/,
-    )
-    .waitFor();
-  await btn("Dismiss").click();
+  assert.equal(await btn("Use current location").count(),0);
   const center = await canvas.boundingBox();
   await canvas.click({
     position: { x: center.width / 2, y: center.height / 2 - 28 },
@@ -194,12 +187,6 @@ try {
   await search.press("Enter");
   await p.waitForTimeout(2500);
   await p.getByText(/3 materials in view/).waitFor();
-  await p.context().setGeolocation({ longitude: 72.876, latitude: 19.07 });
-  await p.context().grantPermissions(["geolocation"], { origin: base });
-  await btn("Use current location").click();
-  await btn("Use my location").click();
-  await p.locator(".maplibregl-marker").waitFor();
-  assert.equal(new URL(p.url()).searchParams.has("viewpoint"), false);
   await p.setViewportSize({ width: 768, height: 900 });
   await p.waitForTimeout(650);
   assert.equal(

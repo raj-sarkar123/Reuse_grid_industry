@@ -40,7 +40,8 @@ const item = {
   slug: "wire",
   image: null,
 };
-const thread = randomUUID(),
+const second = randomUUID(),
+  thread = randomUUID(),
   now = new Date().toISOString();
 const row = {
   id: thread,
@@ -64,10 +65,14 @@ function require(key){
 const [react,client,ask,inbox,badge]=${JSON.stringify(entries)};
 const h=require(react).createElement,root=require(client).createRoot(document.getElementById("root"));
 modules["next/link"]=m=>m.exports=({children,href,...a})=>h("a",{...a,href},children);
+const linkModule=modules["next/link"];modules["next/link"]=m=>{linkModule(m);m.exports.useLinkStatus=()=>({pending:false})};
 modules["next/navigation"]=m=>m.exports={usePathname:()=>location.pathname,useRouter:()=>({push:path=>{history.pushState(null,"",path);render()}})};
 modules["next/image"]=m=>m.exports="img";
-window.EventSource=class{static OPEN=1;constructor(url){window.stream=this;this.url=url}close(){this.closed=true}};
+window.EventSource=class{static OPEN=1;readyState=1;constructor(url){window.stream=this;this.url=url}close(){this.closed=true}};
 function render(){root.render(h("div",{},h("header",{style:{height:65}},h(require(badge).default)),location.pathname==="/" ? h(require(ask).default,{item:${JSON.stringify(item)},access:"ready"}):h(require(inbox).default,{thread:location.pathname.split("/")[2]})))}
+const push = history.pushState.bind(history);
+history.pushState = (...args) => { push(...args); render(); };
+window.addEventListener("popstate",render);
 render()`;
 new (await import("node:vm")).Script(app);
 const browser = await chromium.launch({
@@ -111,14 +116,26 @@ try {
         });
       const json =
         q.action === "inbox"
-          ? [row]
+          ? [
+              row,
+              {
+                ...row,
+                id: second,
+                name: "North Metals",
+                preview: "Second inquiry",
+              },
+            ]
           : q.action === "history"
             ? {
                 ...row,
+                id: q.thread,
                 read: 0,
                 peerRead: 0,
-                latest: history.length,
-                messages: history.filter((m) => m.seq > (q.newer || 0)),
+                latest: q.thread === second ? 1 : history.length,
+                messages:
+                  q.thread === second
+                    ? [{ ...history[0], body: "Second material" }]
+                    : history.filter((m) => m.seq > (q.newer || 0)),
                 mine: "mine",
                 ownName: "Buyer",
                 material: item,
@@ -151,9 +168,12 @@ try {
   assert.equal(requests[0].request_id, requests[1].request_id);
   assert.equal(requests[0].listing, item.id);
   assert.equal(await p.locator("article script").count(), 0);
+  assert.equal(await p.locator(".new-inquiry").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(120, 232, 175)");
   assert.equal(new URL(p.url()).pathname, "/messages/" + thread);
   await p.getByLabel("Message", { exact: true }).fill("Thank you");
-  await p.getByLabel("Send reply").click();
+  const send = p.getByLabel("Send reply");
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('button[aria-label="Send reply"]')).backgroundColor === "rgb(120, 232, 175)");
+  await send.click();
   await p.evaluate(
     (id) =>
       window.stream.onmessage({ data: JSON.stringify({ kind: "typing", id }) }),
@@ -191,6 +211,55 @@ try {
   );
   await p.waitForTimeout(550);
   await p.screenshot({ path: "test-results/msg-desktop.png" });
+  const reply = p.getByLabel("Message", { exact: true });
+  await reply.fill("Draft for first supplier");
+  const before = requests.filter((q) => q.action === "inbox").length;
+  const select = async (id) => {
+    await p.locator('a[href="/messages/' + id + '"]').click();
+    await p.waitForFunction((id) => window.stream.url.endsWith(id), id);
+    await p.evaluate(() =>
+      window.stream.onmessage({ data: JSON.stringify({ kind: "ready" }) }),
+    );
+  };
+  await select(second);
+  await p.getByText("Second material", { exact: true }).waitFor();
+  assert.equal(await reply.inputValue(), "");
+  const initial = requests.filter((q) => q.action === "history").length;
+  await select(thread);
+  await p.getByText("Yes, available Friday.").waitFor();
+  assert.equal(await reply.inputValue(), "Draft for first supplier");
+  await p.waitForTimeout(200);
+  assert.equal(requests.filter((q) => q.action === "history").length, initial);
+  assert.equal(requests.filter((q) => q.action === "inbox").length, before);
+  console.log(
+    "PASS cached switch with draft, zero extra history or inbox requests",
+  );
+  await select(second);
+  history.push({
+    ...history[0],
+    id: randomUUID(),
+    seq: 4,
+    body: "Updated pickup slot",
+  });
+  await p.evaluate(
+    (id) =>
+      window.stream.onmessage({
+        data: JSON.stringify({
+          kind: "change",
+          id,
+          activity: "updated",
+          unread: 1,
+        }),
+      }),
+    thread,
+  );
+  await select(thread);
+  await p.getByText("Updated pickup slot").waitFor();
+  assert.equal(requests.filter((q) => q.action === "history").at(-1).newer, 3);
+  assert.equal(
+    requests.filter((q) => q.action === "history" && !q.newer).length,
+    2,
+  );
   await p.setViewportSize({ width: 390, height: 760 });
   await p.getByLabel("Back to conversations").waitFor();
   assert.equal(

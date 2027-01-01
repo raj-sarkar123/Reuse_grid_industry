@@ -13,7 +13,6 @@ import {
 
 export async function dashboard(query: z.infer<typeof dashboardQuery>) {
   const user = await requireVerifiedEmail("/dashboard");
-  const company = await workspace("/dashboard");
   const db = await getServerClient();
   async function read<T>(
     limit: "dashboard" | "activity",
@@ -44,7 +43,8 @@ export async function dashboard(query: z.infer<typeof dashboardQuery>) {
     }
     return { error: "Couldn’t load this section. Please try again." };
   }
-  const [summary, activity] = await Promise.all([
+  const [company, summary, activity] = await Promise.all([
+    workspace("/dashboard"),
     read("dashboard", summarySchema),
     read(
       "activity",

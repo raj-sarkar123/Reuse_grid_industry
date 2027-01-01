@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -33,6 +34,10 @@ export default function Controls({
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const current = href(filters);
+  const target = useRef("");
+  useEffect(() => {
+    if (!pending) target.current = "";
+  }, [pending, current]);
   useEffect(() => {
     const reset = () => {
       clearTimeout(timer.current);
@@ -80,7 +85,10 @@ export default function Controls({
     }
     setMessage("");
     const url = href(parsed.data);
-    if (current !== url) start(() => router.push(url, { scroll: false }));
+    if (current !== url && target.current !== url) {
+      target.current = url;
+      start(() => router.push(url, { scroll: false }));
+    }
   }
   function select(
     name: keyof Filters,
@@ -141,15 +149,17 @@ export default function Controls({
       {filters.company && (
         <div className="flex items-center gap-3 text-body-sm">
           <input type="hidden" name="company" value={filters.company} />
-          <a
+          <Link
             className="text-primary underline"
             href={"/companies/" + filters.company}
           >
             Selected company
-          </a>
-          <a href={href({ ...filters, company: undefined, page: undefined })}>
+          </Link>
+          <Link
+            href={href({ ...filters, company: undefined, page: undefined })}
+          >
             Remove company filter ×
-          </a>
+          </Link>
         </div>
       )}
       <div className="flex flex-col sm:flex-row gap-3 items-end">
@@ -172,7 +182,11 @@ export default function Controls({
         <div className="w-full sm:w-56">
           {select("sort", "Sort materials", sorts, "")}
         </div>
-        <button type="submit" className="company-button w-full sm:w-auto">
+        <button
+          type="submit"
+          disabled={pending}
+          className="company-button w-full sm:w-auto"
+        >
           Search
         </button>
       </div>
@@ -201,9 +215,9 @@ export default function Controls({
               <SlidersHorizontal size={19} className="inline mr-2" />
               Filters
             </h2>
-            <a href="/marketplace" className="text-primary text-label-md">
+            <Link href="/marketplace" className="text-primary text-label-md">
               Reset all
-            </a>
+            </Link>
           </div>
           {select(
             "category",

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import Link from "next/link";
@@ -127,13 +127,29 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       ? "Password updated. Sign in with your new password."
       : "",
   );
-  const [retry, setRetry] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [deadline, setDeadline] = useState(0);
+  const [leaving, leave] = useState(false);
+  useEffect(() => {
+    if (!deadline) return;
+    const tick = () => {
+      const remaining = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+      setRetry(remaining);
+      if (!remaining) setDeadline(0);
+    };
+    const timer = setInterval(tick,1000);
+    document.addEventListener("visibilitychange",tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",tick);
+    };
+  }, [deadline]);
   async function send(values: Values) {
-    if (lock.current) return;
+    if (lock.current || retry) return;
     clearErrors();
     setFailure(null);
     setSuccess("");
-    setRetry("");
+    setRetry(0);
     const result = schemas[mode].safeParse({
       ...values,
       next: params.get("next") ?? undefined,
@@ -161,13 +177,18 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         signal: AbortSignal.timeout(30000),
       });
       const data = await response.json();
+      const delay = Math.max(Number(response.headers.get("Retry-After")) || 0,
+        Number(response.headers.get("X-Resend-Cooldown")) || 0);
+      if (delay > 0) {
+        setRetry(delay);
+        setDeadline(Date.now()+delay*1000);
+      }
       if (!response.ok) {
         setFailure(
           Object.hasOwn(messages, data.error) ? data.error : "UNAVAILABLE",
         );
-        if (response.status === 429)
-          setRetry(response.headers.get("Retry-After") ?? "");
       } else if (data.next) {
+        leave(true);
         window.location.replace(data.next);
         return;
       } else
@@ -177,7 +198,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             : "If verification is required, check your inbox for a new link.",
         );
     } catch {
-      setFailure("UNAVAILABLE");
+      setFailure(mode === "signup" ? "SIGNUP_NETWORK" : "UNAVAILABLE");
     }
     lock.current = false;
   }
@@ -241,7 +262,13 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       )}
       {error && (
         <div role="alert" className="text-body-md text-error">
-          {messages[error]} {retry && "Retry in " + retry + " seconds."}{" "}
+          {messages[error]}{" "}
+
+          {error === "SIGNUP_CONFLICT" && (
+            <Link className="underline" href="/forgot-password">
+              Reset password
+            </Link>
+          )}{" "}
           {error === "EMAIL_NOT_VERIFIED" && (
             <Link href="/verify-email" className="underline">
               Resend verification
@@ -259,12 +286,23 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           {success}
         </p>
       )}
+      {retry > 0 && (
+        <p className="text-body-sm text-text-secondary">
+          Wait at least {retry} seconds before trying again.
+        </p>
+      )}
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || retry > 0 || leaving}
         className="w-full mt-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-dark transition-colors text-label-lg disabled:opacity-60"
       >
-        {isSubmitting ? "Please wait…" : submit[mode]}
+        {isSubmitting || leaving
+          ? "Please wait…"
+          : retry > 0
+            ? "Retry in " + retry + "s"
+            : error && mode === "signup"
+              ? "Retry registration"
+              : submit[mode]}
       </button>
     </form>
   );

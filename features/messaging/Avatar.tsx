@@ -1,7 +1,7 @@
 import LogoImage from "@/components/LogoImage";
 import type { Summary } from "./types";
 export function Avatar({ row }: { row: Summary }) {
-  const style = "shrink-0 w-10 h-10 rounded-md border border-border";
+  const style = "shrink-0 w-10 h-10 rounded-full border border-border";
   return row.logo ? (
     <LogoImage
       src={
@@ -18,7 +18,7 @@ export function Avatar({ row }: { row: Summary }) {
       aria-hidden
       className={
         style +
-        " grid place-items-center text-primary text-title-md bg-success-container"
+        " grid place-items-center text-white text-title-md bg-primary-dark"
       }
     >
       {row.name.slice(0, 1).toUpperCase()}

@@ -3,7 +3,7 @@ import ListingForm from "@/features/listings/NewListing";
 import Navigation from "@/components/Navigation";
 import { workspace } from "@/features/company/data";
 import { detail, options } from "@/features/listings/data";
-export const metadata = { title: "Edit Material Listing — ReUseGrid" };
+export const metadata = { title: "Edit Material Listing — REVOLTA" };
 export default async function Page({
   params,
 }: {

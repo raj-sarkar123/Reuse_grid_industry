@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Overview, { type OverviewProps } from "../dashboard/Overview";
 import { profileProgress, type Company } from "./schema";
 import { CompanyLogo } from "./Summary";
@@ -23,7 +23,9 @@ export default function Dashboard({
           <div className="flex items-center gap-2 mb-1">
             <CompanyLogo company={company} />
             <h1 className="min-w-0 break-words font-headline text-headline-lg text-on-surface">
-              {company.name}
+              Welcome back,
+              <br />
+              <strong>{company.name}</strong>
             </h1>
           </div>
           <p className="font-body text-body-md text-text-secondary">
@@ -32,11 +34,11 @@ export default function Dashboard({
           </p>
         </div>
         <Link
-          href="/listings/new"
+          href={"/companies/" + company.id}
           className="shrink-0 self-start inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-dark font-label text-label-lg"
         >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Publish New Material</span>
+          <MapPin size={16} />
+          <span>View company</span>
         </Link>
       </section>
 

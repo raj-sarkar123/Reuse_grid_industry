@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { StatePanel } from "@/components/StatePanel";
 import {
   Archive,
@@ -101,8 +102,8 @@ export default function Timeline({
         </ol>
       )}
       <div className="flex flex-wrap gap-4 text-label-lg text-primary">
-        {older && <a href="/dashboard#activity">Latest activity</a>}
-        {rows.length > 5 && <a href={olderLink(rows[4])}>Older activity</a>}
+        {older && <Link href="/dashboard#activity">Latest activity</Link>}
+        {rows.length > 5 && <Link href={olderLink(rows[4])}>Older activity</Link>}
       </div>
     </>
   );

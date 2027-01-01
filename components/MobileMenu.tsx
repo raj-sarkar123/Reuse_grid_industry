@@ -3,12 +3,12 @@ import {
   Ellipsis,
   X,
   LayoutDashboard,
-  Activity,
   Package,
   Building2,
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";
+import NavigationHint from "./NavigationHint";
 import { useMenu } from "@/hooks/useMenu";
 export default function MobileMenu({
   links,
@@ -43,11 +43,11 @@ export default function MobileMenu({
             (
               {
                 "/dashboard": LayoutDashboard,
-                "/dashboard#activity": Activity,
                 "/listings": Package,
                 "/company/profile": Building2,
-              } as Record<string, typeof Activity>
-            )[href] ?? ArrowUpRight;
+              } as Record<string, typeof LayoutDashboard>
+            )[href.startsWith("/companies/") ? "/company/profile" : href] ??
+            ArrowUpRight;
           return (
             <Link
               className="block p-3 text-label-lg hover:bg-surface-subtle"
@@ -57,6 +57,7 @@ export default function MobileMenu({
             >
               <Icon size={17} />
               {label}
+              <NavigationHint />
             </Link>
           );
         })}

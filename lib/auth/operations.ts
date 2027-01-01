@@ -60,8 +60,27 @@ async function finishReset(client: Client, password: string) {
   }
   return done("/login?status=reset");
 }
-function providerError(error: { code?: string; status?: number }, mode: Mode) {
-  if (error.status === 429) return failure("RATE_LIMIT_EXCEEDED", 429, 60);
+function providerError(error: { code?: string; status?: number; message?:string }, mode: Mode, retryAfter?:string|null) {
+  // AuthError does not retain HTTP headers. Some Auth endpoints return the
+  // minimum interval only in the error text. Never echo provider text.
+  const header = retryAfter?.trim();
+  const delay = header && /^\d+$/.test(header) ? Number(header)
+    : header ? Math.ceil((Date.parse(header)-Date.now())/1000) : 0;
+  const seconds = Number(error.message?.match(/(\d+)\s+seconds?\b/i)?.[1]);
+  const wait = Math.max(Number.isSafeInteger(delay) ? delay : 0, Number.isSafeInteger(seconds) ? seconds : 0, 0) || undefined;
+  if (error.code === "over_email_send_rate_limit")
+    return failure("EMAIL_LIMIT", 429, wait);
+  if (
+    mode === "signup" &&
+    [
+      "email_exists",
+      "user_already_exists",
+      "already_confirmed",
+      "email_verified",
+    ].includes(error.code ?? "")
+  )
+    return failure("SIGNUP_CONFLICT", 409);
+  if (error.status === 429) return failure("RATE_LIMIT_EXCEEDED", 429, wait);
   if (!error.status || error.status >= 500) return failure("UNAVAILABLE", 503);
   if (error.code === "weak_password") return failure("PASSWORD_TOO_WEAK");
   if (mode === "login")
@@ -78,7 +97,7 @@ function providerError(error: { code?: string; status?: number }, mode: Mode) {
       "already_confirmed",
     ].includes(error.code ?? "")
   )
-    return done(mode === "signup" ? "/verify-email" : undefined);
+    return mode === "signup" ? failure("UNAVAILABLE", 503) : done();
   return failure("UNAVAILABLE", 503);
 }
 export async function perform(mode: Mode, body: unknown, origin: string) {
@@ -103,12 +122,22 @@ export async function perform(mode: Mode, body: unknown, origin: string) {
       ...secureCookie,
       maxAge: remember ? 2592000 : 0,
     });
-    return done(destination(next));
+    const membership = await client
+      .from("organization_members")
+      .select("organization_id")
+      .maybeSingle();
+    return done(
+      !membership.error && !membership.data
+        ? "/company/profile"
+        : destination(next),
+    );
   }
+  let retryAfter: string | null = null;
   const client = await getServerClient({
     writable: true,
     recovery,
     remember: false,
+    onThrottle: value => {retryAfter = value;},
   });
   if (mode === "reset")
     return finishReset(client, schemas.reset.parse(body).password);
@@ -119,8 +148,15 @@ export async function perform(mode: Mode, body: unknown, origin: string) {
       password,
       options: { emailRedirectTo: callback, data: { full_name: fullName } },
     });
-    if (error) return providerError(error, mode);
-    return done(data.session ? "/dashboard" : "/verify-email");
+    if (error) return providerError(error, mode,retryAfter);
+    if (!data.user) return failure("UNAVAILABLE", 503);
+    if (!data.session && data.user.identities?.length === 0)
+      return failure("SIGNUP_CONFLICT", 409);
+    return done(
+      data.session && data.user.email_confirmed_at
+        ? "/company/profile"
+        : "/verify-email",
+    );
   }
   const { email } = schemas[mode].parse(body);
   const { error } =
@@ -133,5 +169,5 @@ export async function perform(mode: Mode, body: unknown, origin: string) {
           type: "signup",
           options: { emailRedirectTo: callback },
         });
-  return error ? providerError(error, mode) : done();
+  return error ? providerError(error, mode,retryAfter) : done();
 }

@@ -8,7 +8,7 @@ type Props = {
 export async function generateMetadata({ searchParams }: Props) {
   const params = await searchParams;
   return {
-    title: "Discover Industrial Materials — ReUseGrid",
+    title: "Discover Industrial Materials — REVOLTA",
     description:
       "Explore available industrial materials by category, quantity, price and pickup location.",
     alternates: { canonical: base + "/marketplace" },

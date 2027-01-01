@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Map, PackageSearch, MapPin } from "lucide-react";
+import { PackageSearch, MapPin } from "lucide-react";
 import { priceLabel } from "@/features/listings/schema";
 import Controls from "./Controls";
 import QuickLook from "./QuickLook";
@@ -117,7 +117,7 @@ export default function Marketplace({
           )}
           className="flex gap-2 items-center rounded border border-border-strong bg-surface-card px-4 py-2 text-label-lg"
         >
-          <Map size={17} className="text-primary" />
+          <MapPin size={17} />
           Open Global Map
         </Link>
       </header>
@@ -141,7 +141,7 @@ export default function Marketplace({
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 auto-rows-fr"
           >
             {data.items.map((item, index) => (
-              <Product eager={index < 3} key={item.slug} item={item} />
+              <Product eager={index < 6} key={item.slug} item={item} />
             ))}
           </div>
         ) : (
@@ -164,12 +164,12 @@ export default function Marketplace({
                 Try again
               </a>
             )}
-            <a
+            <Link
               className="company-button"
               href={page > 1 ? path(1) : "/marketplace"}
             >
               {page > 1 ? "First page" : "Clear filters"}
-            </a>
+            </Link>
           </div>
         )}
         {pages > 1 && page <= pages && (

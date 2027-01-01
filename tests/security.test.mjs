@@ -6,6 +6,7 @@ import {
   clientIp,
   limits,
   developmentLimit,
+  reserveResend,
 } from "../lib/security/rate-limit.ts";
 test("only protected internal destinations", () => {
   for (const path of [
@@ -71,4 +72,27 @@ test("development windows and trusted IP boundary", () => {
   }
   process.env.NODE_ENV = "production";
   assert.throws(() => developmentLimit("x", 5, 60));
+});
+
+test("resend reserves five attempts and blocks for 120 seconds from the fifth", async t => {
+  process.env.NODE_ENV = "development";
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  process.env.AUTH_TRUSTED_IP_HEADER = "x-client-ip";
+  let now = 100000;
+  t.mock.method(Date,"now",()=>now);
+  const headers = new Headers({"x-client-ip":"192.0.2.12"});
+  const second = new Headers({"x-client-ip":"192.0.2.13"});
+  const email = "resend@example.invalid";
+  for(let i=1;i<=5;i++) {
+    now+=15000;
+    assert.deepEqual(await reserveResend(headers,email),{wait:0,cooldown:i===5 ? 120 : 0});
+  }
+  assert.equal((await reserveResend(headers,"other@example.invalid")).wait,120);
+  assert.equal((await reserveResend(second,email)).wait,120);
+  now+=119999;
+  assert.equal((await reserveResend(headers,email)).wait,1);
+  now++;
+  const attempts = await Promise.all(Array.from({length:6},()=>reserveResend(headers,email)));
+  assert.deepEqual(attempts.map(a=>a.wait),[0,0,0,0,0,120]);
 });

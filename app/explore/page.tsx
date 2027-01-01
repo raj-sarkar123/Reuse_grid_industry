@@ -1,7 +1,7 @@
 import Navigation from "@/components/Navigation";
 import GlobalMap from "@/features/map/GlobalMap";
 export const metadata = {
-  title: "Explore material pickups — ReUseGrid",
+  title: "Explore material pickups — REVOLTA",
   robots: { index: false, follow: true },
 };
 export default function Page() {
