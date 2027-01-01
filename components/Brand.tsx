@@ -1,7 +1,11 @@
 import Link from "next/link";
 export default function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 shrink-0">
+    <Link
+      aria-label="ReUseGrid home"
+      href="/"
+      className="wordmark flex items-center gap-2 shrink-0"
+    >
       <svg
         width="28"
         height="28"
@@ -9,11 +13,18 @@ export default function Brand() {
         fill="none"
         aria-hidden="true"
       >
-        <rect width="28" height="28" rx="6" fill="#176B4D"></rect>
+        <rect
+          width="28"
+          height="28"
+          rx="6"
+          fill="currentColor"
+          className="text-primary"
+        ></rect>
         <path d="M8 9H15V16H8V9Z" stroke="#FFFFFF" strokeWidth="1.75"></path>
         <path
           d="M13 12H20V19H13V12Z"
-          stroke="#38A879"
+          stroke="currentColor"
+          className="text-accent"
           strokeWidth="1.75"
         ></path>
       </svg>

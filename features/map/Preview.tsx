@@ -6,9 +6,13 @@ import type { Pin } from "./query";
 export default function Preview({
   item,
   close,
+  others,
+  openList,
 }: {
   item: Pin;
   close: () => void;
+  others: number;
+  openList: () => void;
 }) {
   return (
     <aside
@@ -45,6 +49,14 @@ export default function Preview({
           {item.precision === "exact" ? "Exact pin" : "Approximate area"}
         </p>
         <p className="text-label-lg">{item.company}</p>
+        {others > 0 && (
+          <button
+            onClick={openList}
+            className="text-left text-label-md text-primary underline"
+          >
+            {others} more at this pin · Open area list
+          </button>
+        )}
         <Link
           prefetch={false}
           className="company-button flex justify-between items-center"

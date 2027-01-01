@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import Link from "next/link";
-import {StatePanel} from "@/components/StatePanel";
+import { StatePanel } from "@/components/StatePanel";
 import { Eye, EyeOff, Lock, Mail, UserRound } from "lucide-react";
 import { messages, schemas, type Mode, type Failure } from "./validation";
 const labels = {
@@ -189,7 +189,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {mode==="login"&&params.get("status")==="session"&&<StatePanel title="Sign in again">Your session could not be verified. Sign in to return to your workspace.</StatePanel>}
+      {mode === "login" && params.get("status") === "session" && (
+        <StatePanel title="Sign in again">
+          Your session could not be verified. Sign in to return to your
+          workspace.
+        </StatePanel>
+      )}
       {mode === "signup" && <Input name="fullName" mode={mode} form={form} />}
       {mode !== "reset" && <Input name="email" mode={mode} form={form} />}
       {mode !== "forgot" && mode !== "resend" && (

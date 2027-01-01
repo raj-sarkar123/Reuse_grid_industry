@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Brand from "@/components/Brand";
+import Navigation from "@/components/Navigation";
 import AuthForm from "./AuthForm";
 import type { Mode } from "./validation";
 const copy = {
@@ -24,42 +24,50 @@ const copy = {
 export default function Account({ mode }: { mode: Mode }) {
   const [title, description] = copy[mode];
   return (
-    <div className="min-h-screen flex flex-col justify-between p-gutter-md lg:p-gutter-xl">
-      <header className="max-w-7xl w-full mx-auto flex flex-wrap gap-3 items-center justify-between">
-        <Brand />
-        <Link
-          href="/marketplace"
-          className="text-label-lg text-text-secondary hover:text-primary"
-        >
-          Browse Marketplace
-        </Link>
-      </header>
-      <main className="w-full max-w-md mx-auto my-12">
-        <div className="bg-surface-card border border-border rounded-md p-gutter-lg sm:p-gutter-xl flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-headline-md">{title}</h1>
-            <p className="text-body-md text-text-secondary">{description}</p>
+    <>
+      <Navigation active={"/" + mode} />
+      <div className="auth-stage">
+        <main>
+          <aside className="auth-photo" aria-label="Industrial exchange">
+            <span className="kicker">
+              <i />
+              ReUseGrid exchange
+            </span>
+            <p>
+              One workspace.
+              <br />
+              Both sides of
+              <br />
+              the exchange.
+            </p>
+          </aside>
+          <div className="auth-panel flex flex-col gap-6">
+            <div className="flex flex-col gap-1.5">
+              <p className="kicker text-primary mb-3">Company access</p>
+              <h1 className="text-headline-lg mb-2">{title}</h1>
+              <p className="text-body-md text-text-secondary">{description}</p>
+            </div>
+            <AuthForm mode={mode} />
+            <div className="pt-4 border-t border-border text-center text-body-md text-text-secondary">
+              {mode === "login"
+                ? "New to ReUseGrid?"
+                : mode === "signup"
+                  ? "Already registered?"
+                  : ""}
+              <Link
+                href={mode === "login" ? "/signup" : "/login"}
+                className="text-label-lg text-primary hover:text-primary-dark ml-1"
+              >
+                {mode === "login" ? "Register your company" : "Back to login"}
+              </Link>
+            </div>
           </div>
-          <AuthForm mode={mode} />
-          <div className="pt-4 border-t border-border text-center text-body-md text-text-secondary">
-            {mode === "login"
-              ? "New to ReUseGrid?"
-              : mode === "signup"
-                ? "Already registered?"
-                : ""}
-            <Link
-              href={mode === "login" ? "/signup" : "/login"}
-              className="text-label-lg text-primary hover:text-primary-dark ml-1"
-            >
-              {mode === "login" ? "Register your company" : "Back to login"}
-            </Link>
-          </div>
-        </div>
-      </main>
-      <footer className="max-w-7xl w-full mx-auto text-center text-body-sm text-text-secondary">
-        ReUseGrid Global Industrial Material Exchange · Give Industrial
-        Materials a Second Life.
-      </footer>
-    </div>
+        </main>
+        <footer className="max-w-7xl w-full mx-auto text-center text-body-sm text-text-secondary">
+          ReUseGrid Global Industrial Material Exchange · Give Industrial
+          Materials a Second Life.
+        </footer>
+      </div>
+    </>
   );
 }

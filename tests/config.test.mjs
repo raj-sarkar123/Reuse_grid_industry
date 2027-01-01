@@ -28,5 +28,11 @@ test("baseline matches migration", () =>
         "utf8",
       ) +
       readFileSync("supabase/migrations/0009_map_discovery.sql", "utf8") +
-      readFileSync("supabase/migrations/0010_dashboard_activity.sql", "utf8")+readFileSync("supabase/migrations/0011_demo_inventory.sql","utf8"),
+      readFileSync("supabase/migrations/0010_dashboard_activity.sql", "utf8") +
+      readFileSync("supabase/migrations/0011_demo_inventory.sql", "utf8") +
+      readFileSync(
+        "supabase/migrations/0012_explore_headquarters.sql",
+        "utf8",
+      ) +
+      readFileSync("supabase/migrations/0013_company_messaging.sql", "utf8"),
   ));

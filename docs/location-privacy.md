@@ -1,6 +1,6 @@
 # Pickup location privacy
 
-Module 06 supersedes earlier public pickup behavior. The organization headquarters is separate from material pickup. The public company profile retains its existing approximate headquarters policy. No discovery marker uses headquarters.
+Module 06 supersedes earlier public pickup behavior. The organization headquarters is separate from material pickup. The public company profile retains its existing approximate headquarters policy. Material pins never use headquarters. Explore shows a separate company pin only after explicit consent, independent of contact sharing. The publication trigger rounds each coordinate to one decimal degree before spatial filtering. Turning sharing off removes the public row immediately. Already downloaded results may remain on screen until refreshed.
 
 Owners confirm the physical pickup in material_listings.pickup_location. Only the owner workflow needs its operational precision. The listing has two additional fields. map_visibility records the publication choice and public_pickup_location is a stored point generated from that choice and the confirmed pickup.
 

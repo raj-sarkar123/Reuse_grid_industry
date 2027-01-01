@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Globe, Mail, MapPin } from "lucide-react";
 export default function MaterialDetail() {
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-8">
+    <main className="detail sample flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-8">
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-2 font-body text-body-sm text-text-secondary"
@@ -198,8 +198,7 @@ export default function MaterialDetail() {
             hidden
             className="p-3 rounded bg-success-container text-on-success-container font-body text-body-sm"
           >
-            Inquiry modal ready: direct procurement message routed to
-            trade@bharatsteelworks.in.
+            This is a sample listing. Inquiries are unavailable.
           </div>
         </section>
       </div>
@@ -266,16 +265,16 @@ export default function MaterialDetail() {
 
           <div className="relative h-56 rounded border border-border bg-surface-subtle overflow-hidden">
             <svg viewBox="0 0 640 240" className="w-full h-full object-cover">
-              <rect width="640" height="240" fill="#EBF0EC"></rect>
+              <rect width="640" height="240" fill="var(--base)"></rect>
               <path
                 d="M0,90 L640,100"
-                stroke="#FFFFFF"
+                stroke="var(--paper)"
                 strokeWidth="5"
                 fill="none"
               ></path>
               <path
                 d="M260,0 L290,240"
-                stroke="#FFFFFF"
+                stroke="var(--paper)"
                 strokeWidth="5"
                 fill="none"
               ></path>
@@ -285,15 +284,15 @@ export default function MaterialDetail() {
                 width="110"
                 height="52"
                 rx="4"
-                fill="#DCE5DF"
-                stroke="#BEC9C1"
+                fill="var(--line)"
+                stroke="var(--steel)"
               ></rect>
               <text
                 x="315"
                 y="138"
                 fontFamily="Inter, sans-serif"
                 fontSize="11"
-                fill="#1D2925"
+                fill="var(--ink)"
                 fontWeight="600"
               >
                 Chakan MIDC

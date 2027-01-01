@@ -1,5 +1,5 @@
 import Photo from "@/features/marketplace/Photo";
-import {StatePanel} from "@/components/StatePanel";
+import { StatePanel } from "@/components/StatePanel";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -81,7 +81,13 @@ export default async function Page({
         <section className="company-panel">
           <h2 className="text-headline-sm">Recently published materials</h2>
           {error ? (
-            <StatePanel failed title="Materials unavailable" action={<a href={"/companies/"+id}>Try again</a>}>We couldn’t load this company’s listings.</StatePanel>
+            <StatePanel
+              failed
+              title="Materials unavailable"
+              action={<a href={"/companies/" + id}>Try again</a>}
+            >
+              We couldn’t load this company’s listings.
+            </StatePanel>
           ) : materials?.length ? (
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
               {materials.map(
@@ -96,7 +102,12 @@ export default async function Page({
                     key={l.id}
                     href={"/materials/" + l.id}
                   >
-                    <div className="aspect-video overflow-hidden rounded mb-2"><Photo alt={l.title} src={photoUrl(id,l.id,l.photo)+"?thumb"}/></div>
+                    <div className="aspect-video overflow-hidden rounded mb-2">
+                      <Photo
+                        alt={l.title}
+                        src={photoUrl(id, l.id, l.photo) + "?thumb"}
+                      />
+                    </div>
                     {l.is_demo && "DEMO · "}
                     {l.title}
                   </Link>
@@ -104,7 +115,12 @@ export default async function Page({
               )}
             </div>
           ) : (
-            <StatePanel title="No published materials" action={<Link href="/marketplace">Browse marketplace</Link>}>This company has no available listings yet.</StatePanel>
+            <StatePanel
+              title="No published materials"
+              action={<Link href="/marketplace">Browse marketplace</Link>}
+            >
+              This company has no available listings yet.
+            </StatePanel>
           )}
         </section>
       </main>

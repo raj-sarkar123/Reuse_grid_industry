@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Area } from "./query";
 export async function request<T>(
   body: string,
   signal: AbortSignal,
+  path = "/api/map",
 ): Promise<T> {
-  const response = await fetch("/api/map", {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,
@@ -16,46 +17,89 @@ export async function request<T>(
   if (!response.ok) throw Error(result.message || "Map service unavailable.");
   return result;
 }
-export function useListings(body: string | null, delay = 400) {
+// A cache belongs to one mounted query, never to the server or another session.
+export function useListings<T = Area>(
+  body: string | null,
+  delay = 400,
+  path = "/api/map",
+  scope = "",
+) {
+  const cache = useRef(new Map<string, { until: number; data: T }>());
   const [cycle, reload] = useState(0);
-  const [data, setData] = useState<Area>();
-  const [resolved, key] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [state, set] = useState<{
+    key: string | null;
+    scope?: string;
+    data?: T;
+    error?: string;
+    pending: boolean;
+  }>({ key: null, pending: false });
+  const started = useRef(false);
   useEffect(() => {
-    setError("");
     if (!body) {
-      setBusy(false);
-      setData(undefined);
+      set({ key: null, pending: false });
       return;
     }
+    const entry = cache.current.get(body);
+    if (entry && entry.until > Date.now()) {
+      set({ key: body, scope, data: entry.data, pending: false });
+      return;
+    }
+    cache.current.delete(body);
     const controller = new AbortController();
-    setBusy(true);
-    const timer = setTimeout(async () => {
+    const { signal } = controller;
+    set((old) => ({
+      key: body,
+      scope,
+      data: delay && old.scope === scope ? old.data : undefined,
+      pending: true,
+    }));
+    async function load(key: string) {
+      started.current = true;
       try {
-        const next = await request<Area>(body, controller.signal);
-        if (!controller.signal.aborted) {
-          key(body);
-          setData(next);
+        const data = await request<T>(key, signal, path);
+        if (signal.aborted) return;
+        if (delay) {
+          const saved = cache.current;
+          if (saved.size >= 6) saved.delete(saved.keys().next().value!);
+          saved.set(key, { until: Date.now() + 15000, data });
         }
+        set({ key, scope, data, pending: false });
       } catch (e) {
-        if (!controller.signal.aborted) {
-          setData(undefined);
-          setError(e instanceof Error ? e.message : "Unable to load listings.");
-        }
-      } finally {
-        if (!controller.signal.aborted) setBusy(false);
+        if (!signal.aborted)
+          set((old) => ({
+            key,
+            scope,
+            data: old.data,
+            pending: false,
+            error: e instanceof Error ? e.message : "Map service unavailable.",
+          }));
       }
-    }, delay);
+    }
+    // Initial and point lookups run immediately. Debounce only changed viewports.
+    const timer =
+      started.current && delay
+        ? setTimeout(() => void load(body), delay)
+        : undefined;
+    if (timer === undefined)
+      queueMicrotask(() => {
+        if (!signal.aborted) void load(body);
+      });
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [body, cycle, delay]);
+  }, [body, cycle, delay, path, scope]);
+  const matches = state.key === body;
   return {
-    data: delay === 0 && resolved !== body ? undefined : data,
-    busy,
-    error,
-    retry: () => reload((x) => x + 1),
+    data:
+      body && scope === state.scope && (matches || delay)
+        ? state.data
+        : undefined,
+    busy: !!body && (!matches || state.pending),
+    error: matches ? (state.error ?? "") : "",
+    retry: () => {
+      if (body) cache.current.delete(body);
+      reload((x) => x + 1);
+    },
   };
 }

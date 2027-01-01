@@ -6,6 +6,12 @@ After migrations 0001–0008, run [0009_map_discovery.sql](../supabase/migration
 
 In My Listings, edit an available listing, confirm the operational pickup location and choose an approximate or exact public pin under Public pickup location. Save. Existing pins start hidden. Check the published product in a signed-out window or as a different company. Your own company's listings are excluded from discovery.
 
+## Company headquarters
+
+Apply outstanding migrations through [0012](../supabase/migrations/0012_explore_headquarters.sql) in order. In Company Profile, check **Show our approximate headquarters on the public Explore map** and save. All companies start with sharing disabled. Uncheck and save to remove a pin. For demo companies only, optionally run [demo-headquarters.sql](../supabase/demo-headquarters.sql) after seeding.
+
+Both layers start visible. Use the legend to toggle either layer. Teal pins open a company preview with profile and filtered marketplace links. The count includes available listings even when pickup pins are hidden. Your own listings remain excluded from marketplace results. Search, filters, clusters and the area list apply to materials only.
+
 ## Explore
 
 Open /explore. The previous /map link redirects with query parameters intact. Search by material or use Go to a place to center the map. Only explicit place searches go to the geocoder. Filter by category, country, state, city, condition, unit, quantity, pricing type and currency. A currency is required when comparing prices. Only opted-in available materials inside the visible area are returned.

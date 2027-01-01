@@ -58,5 +58,7 @@ delete from public.material_listings where is_demo and created_by is null and id
 -- Include deletion events emitted by the existing AFTER trigger.
 delete from public.organization_activity a using rg_remove r where a.organization_id=r.organization_id
  and a.entity_type='listing' and a.entity_id=r.id;
+delete from public.organization_activity a using rg_scope s where a.organization_id=s.id
+ and a.entity_type='organization' and a.entity_id=s.id and a.event_type='organization_updated';
 delete from public.organizations where is_demo and created_by is null and id in(select id from rg_scope);
 commit;

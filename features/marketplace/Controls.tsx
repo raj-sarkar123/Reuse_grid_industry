@@ -138,6 +138,20 @@ export default function Controls({
       }}
       className="grid gap-5 min-w-0"
     >
+      {filters.company && (
+        <div className="flex items-center gap-3 text-body-sm">
+          <input type="hidden" name="company" value={filters.company} />
+          <a
+            className="text-primary underline"
+            href={"/companies/" + filters.company}
+          >
+            Selected company
+          </a>
+          <a href={href({ ...filters, company: undefined, page: undefined })}>
+            Remove company filter ×
+          </a>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row gap-3 items-end">
         <div className="relative flex items-center flex-1 w-full">
           <Search className="absolute left-4 text-text-muted" size={19} />
@@ -147,7 +161,7 @@ export default function Controls({
             type="search"
             maxLength={100}
             defaultValue={filters.q ?? ""}
-            placeholder="Search materials, grades or categories"
+            placeholder="Search materials or grades"
             className="company-input !pl-11 !py-3"
             onChange={() => {
               clearTimeout(timer.current);
@@ -178,12 +192,15 @@ export default function Controls({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside
           className={
-            "lg:col-span-3 lg:flex flex-col gap-4 bg-surface-card border border-border rounded-md p-5 min-w-0 " +
+            "filter-rail lg:col-span-3 lg:flex flex-col gap-4 bg-surface-card border border-border rounded-md p-5 min-w-0 " +
             (open ? "flex" : "hidden")
           }
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
-            <h2 className="text-headline-sm">Filters</h2>
+            <h2 className="text-headline-sm">
+              <SlidersHorizontal size={19} className="inline mr-2" />
+              Filters
+            </h2>
             <a href="/marketplace" className="text-primary text-label-md">
               Reset all
             </a>

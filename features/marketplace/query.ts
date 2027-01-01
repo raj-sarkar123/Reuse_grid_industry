@@ -36,6 +36,7 @@ export const query = z
     pricing: z.enum(pricing).optional(),
     q: term.optional(),
     category: z.uuid().optional(),
+    company: z.uuid().optional(),
     country: term.optional(),
     state: term.optional(),
     city: term.optional(),

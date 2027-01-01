@@ -12,6 +12,30 @@ export const mapFilters = query.refine(
   (f) => !f.page,
   "Map requests cannot be paged",
 );
+export const companyRequest = z.union([
+  z.strictObject({ id: z.uuid() }),
+  z
+    .strictObject({ west: lon, south: lat, east: lon, north: lat })
+    .refine(
+      (b) =>
+        b.north > b.south &&
+        b.west !== b.east &&
+        !(b.west === 180 && b.east === -180),
+    ),
+]);
+export type Headquarters = { id: string; longitude: number; latitude: number };
+export type Companies = { items: Headquarters[]; truncated: boolean };
+export type CompanyPreview = {
+  id: string;
+  name: string;
+  industry: string;
+  summary: string;
+  city: string;
+  country: string;
+  is_demo: boolean;
+  logo_version: string | null;
+  available: number;
+};
 export const requestSchema = z
   .strictObject({
     west: lon,

@@ -1,2 +1,4 @@
-import {LoadingCards} from "@/components/StatePanel";
-export default function Loading(){return <LoadingCards label="Loading materials…"/>}
+import { LoadingCards } from "@/components/StatePanel";
+export default function Loading() {
+  return <LoadingCards label="Loading materials…" />;
+}

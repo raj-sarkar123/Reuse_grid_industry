@@ -56,10 +56,11 @@ export const profileSchema = z.strictObject({
   ...details,
   address: text(300, 3),
   publish_contacts: z.boolean(),
+  publish_headquarters: z.boolean().optional(),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 const record = {
- is_demo:z.boolean().optional(),
+  is_demo: z.boolean().optional(),
   id: z.uuid(),
   logo_path: z.string().nullable(),
   updated_at: z.string(),

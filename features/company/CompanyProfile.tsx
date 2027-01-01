@@ -47,6 +47,7 @@ const blank = {
   email: "",
   phone: "",
   publish_contacts: false,
+  publish_headquarters: false,
 };
 function LogoInput({
   company,
@@ -81,7 +82,13 @@ function LogoInput({
       )}
       <div className="min-w-0">
         <label className="text-label-md">
-          Company logo{!src&&<span className="block text-body-sm text-text-secondary">No logo yet. Upload an optional image to replace the building icon.</span>}
+          Company logo
+          {!src && (
+            <span className="block text-body-sm text-text-secondary">
+              No logo yet. Upload an optional image to replace the building
+              icon.
+            </span>
+          )}
           <input
             type="file"
             className="block my-2 text-body-sm max-w-full file:bg-white file:border file:border-border-strong file:rounded file:px-3 file:py-1.5 file:mr-2"
@@ -130,6 +137,7 @@ export default function CompanyProfile({
             Object.keys(fields).map((k) => [k, company[k as Key]]),
           ),
           publish_contacts: company.publish_contacts,
+          publish_headquarters: company.publish_headquarters ?? false,
         } as typeof blank)
       : blank,
   });
@@ -262,6 +270,7 @@ export default function CompanyProfile({
     .join(", ");
   return (
     <form
+      data-profile=""
       aria-busy={isSubmitting}
       method="post"
       noValidate
@@ -312,6 +321,20 @@ export default function CompanyProfile({
           {field("city")}
         </div>
         {field("address")}
+        <label className="flex items-start gap-2 text-body-sm">
+          <input
+            type="checkbox"
+            {...register("publish_headquarters")}
+            className="mt-1 text-primary rounded-sm"
+          />
+          <span>
+            Show our approximate headquarters on the public Explore map
+            <span className="block text-text-secondary">
+              The pin uses coordinates rounded to 0.1°. Your street address and
+              exact pin stay private.
+            </span>
+          </span>
+        </label>
       </fieldset>
       <LocationPicker
         photon={photon}

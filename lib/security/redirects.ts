@@ -1,5 +1,5 @@
 export function protectedPath(path: string) {
-  return /^\/(dashboard|onboarding|company|listings|account)(?:\/|$)/.test(
+  return /^\/(dashboard|onboarding|company|listings|account|messages)(?:\/|$)/.test(
     path,
   );
 }

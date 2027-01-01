@@ -132,7 +132,7 @@ export default function LocationPicker({
     if (valid) lookup(valid);
   }
   return (
-    <section className="company-panel">
+    <section className="company-panel location-picker">
       <div className="border-b border-border pb-3">
         <h2 className="text-headline-sm">
           {pickup

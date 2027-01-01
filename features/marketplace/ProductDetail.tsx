@@ -1,4 +1,4 @@
-import {StatePanel} from "@/components/StatePanel";
+import { StatePanel } from "@/components/StatePanel";
 import { MapPreview } from "@/features/company/LocationPicker";
 import Gallery from "@/features/listings/Gallery";
 import { labels } from "@/features/marketplace/query";
@@ -7,17 +7,31 @@ import { priceLabel, photoUrl, specLabels } from "@/features/listings/schema";
 import type { Listing } from "@/features/listings/schema";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
-export default function ProductDetail({ item }: { item: Listing }) {
+import Inquiry from "../messaging/Inquiry";
+import { getCurrentUser } from "@/lib/auth/guards";
+import { getServerClient } from "@/lib/supabase/server";
+export default async function ProductDetail({ item }: { item: Listing }) {
+  const user = await getCurrentUser();
+  const membership = user
+    ? (
+        await (
+          await getServerClient()
+        )
+          .from("organization_members")
+          .select("organization_id")
+          .maybeSingle()
+      ).data
+    : null;
   const c = item.company;
   return (
     <>
       <Navigation active="/materials" />
-      <main className="company-shell">
+      <main className="company-shell detail">
         <Link href="/marketplace" className="text-primary text-label-lg">
           ← Marketplace
         </Link>
-        <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-          <section className="company-panel">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section className="company-panel product-gallery">
             <Gallery
               key={item.slug}
               title={item.title}
@@ -38,22 +52,30 @@ export default function ProductDetail({ item }: { item: Listing }) {
                 {priceLabel(item)}
                 {item.price === null && " · " + item.currency}
               </strong>
-              <p>
-                Quantity · {item.quantity} {item.unit}
-              </p>
-              <p className="capitalize">
-                Condition · {labels[item.condition]} ({item.condition})
-              </p>
+              <dl className="lot-spec">
+                <div>
+                  <dt>Quantity</dt>
+                  <dd>
+                    {item.quantity} {item.unit}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Condition</dt>
+                  <dd>{labels[item.condition]}</dd>
+                </div>
+              </dl>
             </section>
             <section className="company-panel">
-              <h2 className="text-title-md">Supplier Company</h2>
-              <CompanyLogo company={c} />
-              <Link
-                className="text-headline-sm text-primary"
-                href={"/companies/" + c.id}
-              >
-                {c.name} ↗
-              </Link>
+              <h2 className="kicker">Supplier Company</h2>
+              <div className="supplier-line">
+                <CompanyLogo company={c} />
+                <Link
+                  className="text-headline-sm text-primary"
+                  href={"/companies/" + c.id}
+                >
+                  {c.name} ↗
+                </Link>
+              </div>
               <p>
                 {c.industry} · {c.city}, {c.state}, {c.country}
               </p>
@@ -66,9 +88,44 @@ export default function ProductDetail({ item }: { item: Listing }) {
               >
                 View company profile ↗
               </Link>
+              {item.status === "available" && (
+                <Inquiry
+                  access={
+                    item.is_demo
+                      ? "demo"
+                      : !user
+                        ? "guest"
+                        : !membership
+                          ? "setup"
+                          : membership.organization_id === c.id
+                            ? "self"
+                            : "ready"
+                  }
+                  item={{
+                    id: item.id,
+                    title: item.title,
+                    category: item.category,
+                    slug: item.slug,
+                    quantity: item.quantity,
+                    unit: item.unit,
+                    price: item.price,
+                    currency: item.currency,
+                    pricing_type: item.pricing_type,
+                    seller: c.name,
+                    sellerId: c.id,
+                    image: item.photos[0]
+                      ? photoUrl(
+                          item.organization_id,
+                          item.id,
+                          item.photos[0],
+                        ) + "?thumb"
+                      : null,
+                  }}
+                />
+              )}
               <details>
-                <summary className="company-button cursor-pointer">
-                  Contact Seller
+                <summary className="cursor-pointer text-primary text-label-md">
+                  Public contact details
                 </summary>
                 <div className="grid gap-2 pt-3 text-body-md">
                   {c.email && (
@@ -82,10 +139,7 @@ export default function ProductDetail({ item }: { item: Listing }) {
                     </a>
                   )}
                   {!c.email && !c.phone && (
-                    <p>
-                      The seller has no public contact details. In-app inquiries
-                      are coming soon.
-                    </p>
+                    <p>The seller has no public contact details.</p>
                   )}
                 </div>
               </details>
@@ -142,7 +196,10 @@ export default function ProductDetail({ item }: { item: Listing }) {
                 )}
               </>
             ) : (
-              <StatePanel title="No public pickup pin">The seller keeps the pickup pin private. Use the city and region above to plan your search.</StatePanel>
+              <StatePanel title="No public pickup pin">
+                The seller keeps the pickup pin private. Use the city and region
+                above to plan your search.
+              </StatePanel>
             )}
           </section>
         </div>

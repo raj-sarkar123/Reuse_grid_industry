@@ -28,7 +28,9 @@ values($1,'demo','DEMO supplier','Metals','India','Maharashtra','Pune','Private 
 );
 await db.query(`insert into material_listings(organization_id,created_by,category_id,title,slug,description,condition,specifications,quantity,unit,price,currency,pricing_type,pickup_location,pickup_city,pickup_state,pickup_country,status,version,is_demo,map_visibility)
 select o.id,o.created_by,(select id from material_categories limit 1),'Copper '||n,'demo-copper-'||n,'Copper for reuse','unused','{}',n,'kg',10,'INR','fixed',extensions.st_setsrid(extensions.st_makepoint(72.87+0.003*n,19.07),4326),'Mumbai','Maharashtra','India','available',1,true,'exact' from organizations o cross join generate_series(1,3)n`);
-await db.exec("set role anon");
+await db.exec(
+  "update organizations set publish_headquarters=true;set role anon",
+);
 const browser = await chromium.launch({
   channel: process.env.TEST_BROWSER || "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -46,7 +48,31 @@ try {
   p.on("console", (m) => {
     if (m.type() === "error") console.log(m.text().slice(0, 120));
   });
-  let requests = 0;
+  let requests = 0,
+    previews = 0,
+    locations = 0;
+  await p.route(base + "/api/map/companies", async (route) => {
+    const { id, west, south, east, north } = route.request().postDataJSON();
+    if (id) {
+      previews++;
+      const result = await db.query(
+        "select map_company_preview($1) as preview",
+        [id],
+      );
+      return route.fulfill({ json: result.rows[0].preview });
+    }
+    locations++;
+    const result = await db.query(
+      "select * from get_map_companies($1,$2,$3,$4)",
+      [west, south, east, north],
+    );
+    await route.fulfill({
+      json: {
+        items: result.rows.slice(0, 200),
+        truncated: result.rows.length > 200,
+      },
+    });
+  });
   await p.route(base + "/api/map", async (route) => {
     const { west, south, east, north, filters, focus } = route
       .request()
@@ -71,7 +97,11 @@ try {
   const canvas = p.locator(".maplibregl-canvas");
   await p.screenshot({ path: "test-results/map-explore.png" });
   console.log("Map controls ready", requests);
-  const count = requests;
+  await canvas.evaluate((el) => {
+    window.firstCanvas = el;
+  });
+  const count = requests,
+    initialLocations = locations;
   await btn("List view").click();
   await p
     .getByRole("region", { name: "Materials in view" })
@@ -80,6 +110,9 @@ try {
     .waitFor();
   assert.equal(requests, count);
   await btn("Map view").click();
+  assert.equal(await canvas.evaluate((el) => el === window.firstCanvas), true);
+  assert.equal(requests, count);
+  assert.equal(locations, initialLocations);
   await btn("Use current location").click();
   await btn("Use my location").click();
   await p
@@ -88,8 +121,10 @@ try {
     )
     .waitFor();
   await btn("Dismiss").click();
-  const center=await canvas.boundingBox();
-  await canvas.click({position:{x:center.width/2,y:center.height/2-28}});
+  const center = await canvas.boundingBox();
+  await canvas.click({
+    position: { x: center.width / 2, y: center.height / 2 - 28 },
+  });
   await p.waitForTimeout(1800);
   console.log("Cluster click", p.url());
   assert.ok(
@@ -171,22 +206,168 @@ try {
     await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     0,
   );
-  await db.exec("reset role");
-  await db.exec(readFileSync("supabase/seed.sql","utf8"));
+  await p.setViewportSize({ width: 1440, height: 900 });
+  const checkHQ = async (shared) => {
+    await p.goto(base + "/explore?viewpoint=73,18,10", {
+      waitUntil: "domcontentloaded",
+    });
+    await btn("Company Headquarters").waitFor();
+    const box = await canvas.boundingBox();
+    const pos = {
+      x: box.width / 2 + (shared ? 31 : 0),
+      y: box.height / 2 - 28,
+    };
+    await p.mouse.move(box.x + pos.x, box.y + pos.y);
+    await p
+      .waitForFunction(
+        () =>
+          document.querySelector(".maplibregl-canvas")?.style.cursor ===
+          "pointer",
+        null,
+        { timeout: 5000 },
+      )
+      .catch(() => {});
+    await p.screenshot({ path: "test-results/hq-" + shared + ".png" });
+    await canvas.click({ position: pos });
+    await p.getByText("3 available listings").waitFor();
+    assert.match(
+      await p.getByText("View Company Profile").getAttribute("href"),
+      /^\/companies\//,
+    );
+    assert.match(
+      await p.getByText("View Company’s Materials").getAttribute("href"),
+      /^\/marketplace\?company=/,
+    );
+    const before = previews;
+    await btn("List view").click();
+    await btn("Map view").click();
+    await p.getByText("3 available listings").waitFor();
+    assert.equal(previews, before);
+    await btn("Company Headquarters").click();
+    assert.equal(
+      await btn("Material Pickup Location").getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(await btn("Close company preview").count(), 0);
+    console.log("HQ preview, shared coordinate", shared);
+  };
+  await checkHQ(false);
+  await db.exec(
+    "reset role; update material_listings set pickup_location=extensions.st_setsrid(extensions.st_makepoint(73,18),4326); set role anon",
+  );
+  await checkHQ(true);
+  // Remove the three click-test points from this disposable in-memory database.
+  await db.exec(
+    "reset role; delete from material_listings where slug like 'demo-copper-%'",
+  );
+  await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.exec("set role anon");
-  await p.setViewportSize({width:1440,height:900});
-  await p.goto(base+"/explore?viewpoint=10,10,1",{waitUntil:"domcontentloaded"});
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.goto(base + "/explore?viewpoint=10,10,1", {
+    waitUntil: "domcontentloaded",
+  });
   await p.getByText(/250\+ materials in view/).waitFor();
   await p.waitForTimeout(3000);
-  await p.screenshot({path:"test-results/demo-world.png"});
-  const demo=(await db.query("select market_search() as r")).rows[0].r.items.find(i=>i.is_demo);
-  const image=await p.request.get(base+demo.image);
-  assert.equal(image.status(),200);
-  assert.match(image.headers()["content-type"],/image\/webp/);
-  await p.goto(base+"/explore?material="+demo.slug,{waitUntil:"domcontentloaded"});
+  await p.screenshot({ path: "test-results/demo-world.png" });
+  const beforeToggle = requests;
+  await btn("List view").click();
+  const area = p.getByRole("region", { name: "Materials in view" });
+  await area.getByRole("link").first().waitFor();
+  assert.equal(await area.getByRole("link").count(), 24);
+  await area
+    .getByRole("button", { name: "Show more materials" })
+    .scrollIntoViewIfNeeded();
+  await area.getByRole("link").nth(24).waitFor();
+  await btn("Map view").click();
+  assert.equal(requests, beforeToggle);
+  const demo = (
+    await db.query("select market_search() as r")
+  ).rows[0].r.items.find((i) => i.is_demo && i.image);
+  const image = await p.request.get(base + demo.image);
+  assert.equal(image.status(), 200);
+  assert.match(image.headers()["content-type"], /image\/webp/);
+  await p.goto(base + "/explore?material=" + demo.slug, {
+    waitUntil: "domcontentloaded",
+  });
   await p.getByText("View Details").waitFor();
-  await p.locator('aside[aria-label="Selected material"] img').evaluate(img=>img.decode());
-  await p.screenshot({path:"test-results/demo-selected.png"});
+  await p
+    .locator('aside[aria-label="Selected material"] img')
+    .evaluate((img) => img.decode());
+  await p.getByText(/materials in view/).waitFor();
+  await p.waitForTimeout(2600);
+  await p.getByText(/more at this pin/).waitFor();
+  await p.screenshot({ path: "test-results/demo-selected.png" });
+  await p.getByText(/more at this pin/).click();
+  const list = p.getByRole("region", { name: "Materials in view" });
+  await list.waitFor();
+  for (const width of [1260, 390]) {
+    await p.setViewportSize({ width, height: 586 });
+    assert.ok(
+      await list.evaluate((region) => {
+        const cards = Array.from(
+          region.querySelectorAll(":scope > article > a.material-tile"),
+        );
+        return (
+          cards.length > 3 &&
+          region.scrollHeight > region.clientHeight &&
+          cards.every(
+            (card) =>
+              card.clientHeight > 300 &&
+              card.scrollHeight <= card.clientHeight + 1,
+          )
+        );
+      }),
+      "Full-height scrollable material cards at " + width,
+    );
+    const last = list.getByRole("link").last();
+    // On short displays a card can be taller than the region. Scroll to its end.
+    await last.evaluate((card) => card.scrollIntoView({ block: "end" }));
+    assert.ok(
+      await last.evaluate(
+        (card) =>
+          card.getBoundingClientRect().bottom <=
+          card.closest("section").getBoundingClientRect().bottom + 1,
+      ),
+    );
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  // Nested scales use real PostGIS results with the same 250-point cap.
+  await db.exec(`reset role;
+    insert into material_listings(organization_id,category_id,title,slug,description,condition,specifications,quantity,unit,price,currency,pricing_type,status,pickup_location,pickup_country,pickup_state,pickup_city,map_visibility,version,is_demo)
+    select organization_id,category_id,title,'scale-'||n,description,condition,specifications,quantity,unit,price,currency,pricing_type,'available',pickup_location,pickup_country,pickup_state,pickup_city,map_visibility,1,true
+    from (select *,row_number() over(order by id) rn from material_listings) s join generate_series(1,3118) n on s.rn=1+((n*541)%1882);
+    create temp table ordered as select id,row_number() over(order by md5(slug)) n from material_listings;`);
+  const sharp = (await import("sharp")).default;
+  for (const size of [100, 500, 1000, 2000, 5000]) {
+    await db.exec(
+      `reset role; update material_listings l set status=case when n<=${size} then 'available' else 'draft' end from ordered where ordered.id=l.id;set role anon`,
+    );
+    await p.goto(base + "/explore?viewpoint=10,10,1", {
+      waitUntil: "domcontentloaded",
+    });
+    await p
+      .getByText(
+        size === 100 ? /100 materials in view/ : /250\+ materials in view/,
+      )
+      .waitFor();
+    let green = 0;
+    const deadline = Date.now() + 30000;
+    do {
+      await p.waitForTimeout(900);
+      const pixels = await sharp(
+        await p.locator(".maplibregl-canvas").screenshot(),
+      )
+        .removeAlpha()
+        .raw()
+        .toBuffer();
+      green = 0;
+      for (let n = 0; n < pixels.length; n += 3)
+        if (pixels[n] === 17 && pixels[n + 1] === 100 && pixels[n + 2] === 74)
+          green++;
+    } while (green <= 120 && Date.now() < deadline);
+    assert.ok(green > 120, "No cluster pixels at " + size);
+    console.log("Cluster scale", size, green);
+  }
   assert.deepEqual(errors, []);
   console.log("PASS", requests);
 } finally {

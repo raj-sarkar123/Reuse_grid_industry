@@ -8,6 +8,10 @@ export async function marketTests({ db, rows, one, as, a, b, anon, target }) {
   assert.ok(!("address" in (await read(result.items[0].slug)).company));
   assert.equal((await read(result.items[0].slug)).latitude, 19.1);
   const { slug, image } = result.items[0];
+  const org = (await read(slug)).company.id;
+  assert.equal((await search({ company: org })).total, 1);
+  assert.equal((await search({ company: b })).total, 0);
+  assert.equal(await one("select available_material_count($1)", [org]), 1);
   await (
     await import("./map-db.mjs")
   ).checkMap({ db, one, rows, as, a, b, target, anon, slug });

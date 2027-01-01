@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 export default function EditListing() {
   return (
-    <main className="flex-1 max-w-5xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-6">
+    <main className="editor flex-1 max-w-5xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 mb-1">
@@ -151,16 +151,16 @@ export default function EditListing() {
           </div>
           <div className="relative h-56 rounded border border-border bg-surface-subtle overflow-hidden">
             <svg viewBox="0 0 800 240" className="w-full h-full object-cover">
-              <rect width="800" height="240" fill="#EBF0EC"></rect>
+              <rect width="800" height="240" fill="var(--base)"></rect>
               <path
                 d="M0,100 L800,110"
-                stroke="#FFFFFF"
+                stroke="var(--paper)"
                 strokeWidth="5"
                 fill="none"
               ></path>
               <path
                 d="M360,0 L395,240"
-                stroke="#FFFFFF"
+                stroke="var(--paper)"
                 strokeWidth="5"
                 fill="none"
               ></path>
@@ -170,15 +170,15 @@ export default function EditListing() {
                 width="110"
                 height="52"
                 rx="4"
-                fill="#DCE5DF"
-                stroke="#BEC9C1"
+                fill="var(--line)"
+                stroke="var(--steel)"
               ></rect>
               <text
                 x="415"
                 y="148"
                 fontFamily="Inter, sans-serif"
                 fontSize="11"
-                fill="#1D2925"
+                fill="var(--ink)"
                 fontWeight="600"
               >
                 Chakan MIDC

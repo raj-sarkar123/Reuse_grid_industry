@@ -223,7 +223,7 @@ export default function ListingForm({
     }
   });
   return (
-    <main className="mx-auto w-full max-w-5xl px-gutter-md lg:px-gutter-xl py-8">
+    <main className="editor mx-auto w-full max-w-5xl px-gutter-md lg:px-gutter-xl py-8">
       <Link href="/listings" className="text-primary text-label-lg">
         ← My Listings
       </Link>

@@ -6,7 +6,7 @@ import {
   world,
   viewport,
 } from "../features/map/query.ts";
-import { points } from "../features/map/layers.ts";
+import { points, show, syncScene } from "../features/map/layers.ts";
 test("bounded map queries, shared filters and wrapped longitude", () => {
   const filters = {
     q: "Wire",
@@ -73,4 +73,57 @@ test("map route rejects invalid bounds, oversized caps and cross-site requests",
     assert.equal(r.status, status);
     assert.match(r.headers.get("cache-control"), /no-store/);
   }
+});
+
+test("a selected pin owns the exact coordinate until cleared", () => {
+  const layers = {};
+  const map = {
+    getSource: (key) => ({
+      setData: (collection) => {
+        layers[key] = collection.features.map((f) => f.properties.slug);
+      },
+    }),
+  };
+  const a = {
+    slug: "first",
+    longitude: 73.8,
+    latitude: 18.6,
+    quantity: 3,
+    unit: "kg",
+  };
+  const rows = [
+    a,
+    { ...a, slug: "same" },
+    { ...a, slug: "nearby", longitude: 73.9 },
+  ];
+  show(map, rows, a);
+  assert.deepEqual(layers, { materials: ["nearby"], chosen: ["first"] });
+  show(map, rows);
+  assert.deepEqual(layers, {
+    materials: ["first", "same", "nearby"],
+    chosen: [],
+  });
+});
+
+test("unchanged views and company selection leave material clusters intact", () => {
+  const updates = [];
+  const map = {
+    getSource: (key) => ({ setData: () => updates.push(key) }),
+    setLayoutProperty: () => {},
+  };
+  const scene = {
+    items: [],
+    companies: [],
+    materialsVisible: true,
+    companiesVisible: true,
+  };
+  syncScene(map, { ...scene }, scene);
+  syncScene(map, { ...scene, companyId: "office" }, scene);
+  assert.deepEqual(updates, []);
+  syncScene(
+    map,
+    { ...scene, companies: [{ id: "office", longitude: 1, latitude: 2 }] },
+    scene,
+  );
+  assert.deepEqual(updates, ["headquarters"]);
 });

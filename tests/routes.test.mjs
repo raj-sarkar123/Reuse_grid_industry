@@ -7,6 +7,7 @@ const routes = [
   "/marketplace",
   "/explore",
   "/dashboard",
+  "/messages",
   "/onboarding/company",
   "/company/profile",
   "/listings",
@@ -55,9 +56,8 @@ test("Stitch route previews", async (t) => {
           );
         });
         await page.waitForTimeout(160);
-        const protectedPage = /^\/(dashboard|listings|company|onboarding)/.test(
-          path,
-        );
+        const protectedPage =
+          /^\/(dashboard|listings|company|onboarding|messages)/.test(path);
         const location = new URL(page.url());
         assert.equal(location.pathname, protectedPage ? "/login" : path);
         if (protectedPage)
@@ -75,6 +75,20 @@ test("Stitch route previews", async (t) => {
             routes.includes(href) || /^\/materials\/[a-z0-9-]+$/.test(href),
             href,
           );
+        if (
+          path === "/marketplace" &&
+          (await page.locator("#product-grid img").count())
+        ) {
+          // Check the real viewport before a full-page capture expands Chrome's paint area.
+          const photos = page.locator("#product-grid img");
+          await photos.first().evaluate((img) => img.decode());
+          assert.equal(await photos.first().getAttribute("loading"), "eager");
+          await page.keyboard.press("End");
+          await photos.last().scrollIntoViewIfNeeded();
+          await photos.last().evaluate((img) => img.decode());
+          await page.keyboard.press("Home");
+          await page.waitForFunction(() => scrollY === 0);
+        }
         if (!protectedPage && [1440, 390].includes(width))
           await page.screenshot({
             path:
@@ -99,7 +113,11 @@ test("Stitch route previews", async (t) => {
   await page.keyboard.press("Escape");
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
   await menu.click();
-  await page.locator("#mobile").getByText("Marketplace").click();
+  assert.equal(await page.locator('#mobile a[href="/marketplace"]').count(), 0);
+  await menu.click();
+  await page
+    .locator('nav[aria-label="Primary"] a[href="/marketplace"]')
+    .click();
   await page.waitForURL(base + "/marketplace");
   await page.locator("#product-grid, #market-state").first().waitFor();
   assert.ok((await page.locator("#product-grid a").count()) <= 20);

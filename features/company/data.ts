@@ -33,15 +33,40 @@ const readMine = cache(async () => {
       report("membership", error.code);
       return error.code === "PGRST202" ? ("setup" as const) : undefined;
     }
-    return data === null ? null : privateSchema.parse(data);
+    if (data === null) {
+      const { data: membership, error: membershipError } = await db
+        .from("organization_members")
+        .select("role")
+        .maybeSingle();
+      if (membershipError) return undefined;
+      if (membership?.role === "member") return "member" as const;
+      return null;
+    }
+    return privateSchema.parse(data);
   } catch {
     report("membership");
     return undefined;
   }
 });
+export async function navigationName() {
+  const own = await readMine();
+  if (own && typeof own === "object") return own.name;
+  if (own === "member") {
+    const db = await getServerClient();
+    const { data } = await db
+      .from("organization_members")
+      .select("organization_id")
+      .maybeSingle();
+    if (data)
+      return (await publicCompany(data.organization_id).catch(() => null))
+        ?.name;
+  }
+  return undefined;
+}
 export async function workspace(path: string) {
   await requireVerifiedEmail(path);
   const company = await readMine();
+  if (company === "member") redirect("/messages");
   if (company === undefined) throw Error("Company service unavailable");
   if (!company || company === "setup") redirect("/onboarding/company");
   return company;
@@ -49,6 +74,7 @@ export async function workspace(path: string) {
 export async function onboarding() {
   await requireVerifiedEmail("/onboarding/company");
   const company = await readMine();
+  if (company === "member") redirect("/messages");
   if (company === undefined) throw Error("Company service unavailable");
   if (company === "setup") return false;
   if (company) redirect("/dashboard");

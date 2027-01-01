@@ -1,54 +1,156 @@
-import {readFileSync,writeFileSync} from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
-const lines=p=>readFileSync("scripts/"+p+".txt","utf8").trim().split(/\r?\n/).filter(x=>!x.startsWith("#")).map(x=>x.split("|"));
-const products=lines("materials"), regions=[], sites=[],lots=[],totals={},statuses={},geo=[];
-const token=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-const report=[];
-for(const [iso,country,count,name,currency,scale,mix,areas] of lines("markets")){
- const weights=mix.split(" ").map(Number);
- const places=areas.split(";").map((s,i)=>{
- const [city,state,y,x]=s.split(",");
- sites.push([iso+i,iso,city,state]);
- return {city,x:+x,y:+y};
- });
- const hq=places[0];
- const round=v=>Math.sign(v)*Math.round(Math.abs(v)*10)/10;
- regions.push([iso,country,name,token(name),currency,hq.x,hq.y,products[weights[0]-1][0]]);
- geo.push([iso,hq.x,hq.y],[iso,round(hq.x),round(hq.y)]);
- const cats={};let available=0;
- for(let n=1;n<=+count;n++){
- const key=iso+"-"+n;
- const hash=createHash("sha256").update(key).digest();
- const place=(n-1)%places.length;
- const {city,x,y}=places[place];
- const lon=+(x+(hash.readUInt16LE(0)/65536-.5)*.035).toFixed(5);
- const lat=+(y+(hash.readUInt16LE(2)/65536-.5)*.035).toFixed(5);
- geo.push([iso,lon,lat],[iso,round(lon),round(lat)]);
- const photo=weights[hash.readUInt16LE(4)%weights.length];
- const [category,,,spec,unit,min,max,base]=products[photo-1];
- const amount=(+min+hash.readUInt16LE(6)%(max-min+1))*10;
- const type=["fixed","negotiable","fixed","contact","negotiable","fixed"][hash[8]%6];
- const price=type==="contact"?null:+(base*scale*(.78+.44*hash[9]/255)).toFixed(currency==="JPY"?0:2);
- const roll=n===1?0:hash[10]%100;
- const status=roll<76?"available":roll<84?"reserved":roll<92?"sold":roll<97?"draft":"archived";
- if(status==="available")available++;
- statuses[status]=(statuses[status]||0)+1;
- totals[category]=(totals[category]||0)+1;
- cats[category]=(cats[category]||0)+1;
- lots.push([iso+place,n,photo,amount,price,type,status,lon,lat,hash.readUInt32LE(11)%15552000,hash.subarray(16,19).toString("hex").toUpperCase()]);
- }
- report.push([country,count,available,Object.entries(cats).map(([c,n])=>c+" "+n).join(", ")]);
+import { createHash } from "node:crypto";
+const lines = (p) =>
+  readFileSync("scripts/" + p + ".txt", "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .filter((x) => !x.startsWith("#"))
+    .map((x) => x.split("|"));
+const products = lines("materials"),
+  regions = [],
+  sites = [],
+  lots = [],
+  totals = {},
+  statuses = {},
+  geo = [];
+const token = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const report = [];
+for (const [iso, country, count, name, currency, scale, mix, areas] of lines(
+  "markets",
+)) {
+  const weights = mix.split(" ").map(Number);
+  const places = areas.split(";").map((s, i) => {
+    const [city, state, y, x] = s.split(",");
+    sites.push([iso + i, iso, city, state]);
+    return { city, x: +x, y: +y };
+  });
+  const hq = places[0];
+  const round = (v) => (Math.sign(v) * Math.round(Math.abs(v) * 10)) / 10;
+  regions.push([
+    iso,
+    country,
+    name,
+    token(name),
+    currency,
+    hq.x,
+    hq.y,
+    products[weights[0] - 1][0],
+  ]);
+  geo.push([iso, hq.x, hq.y], [iso, round(hq.x), round(hq.y)]);
+  const cats = {};
+  let available = 0;
+  for (let n = 1; n <= +count; n++) {
+    const key = iso + "-" + n;
+    const hash = createHash("sha256").update(key).digest();
+    const place = (n - 1) % places.length;
+    const { city, x, y } = places[place];
+    const lon = +(x + (hash.readUInt16LE(0) / 65536 - 0.5) * 0.035).toFixed(5);
+    const lat = +(y + (hash.readUInt16LE(2) / 65536 - 0.5) * 0.035).toFixed(5);
+    geo.push([iso, lon, lat], [iso, round(lon), round(lat)]);
+    const photo = weights[hash.readUInt16LE(4) % weights.length];
+    const [category, , , spec, unit, min, max, base] = products[photo - 1];
+    const amount = (+min + (hash.readUInt16LE(6) % (max - min + 1))) * 10;
+    const type = [
+      "fixed",
+      "negotiable",
+      "fixed",
+      "contact",
+      "negotiable",
+      "fixed",
+    ][hash[8] % 6];
+    const price =
+      type === "contact"
+        ? null
+        : +(base * scale * (0.78 + (0.44 * hash[9]) / 255)).toFixed(
+            currency === "JPY" ? 0 : 2,
+          );
+    const roll = n === 1 ? 0 : hash[10] % 100;
+    const status =
+      roll < 76
+        ? "available"
+        : roll < 84
+          ? "reserved"
+          : roll < 92
+            ? "sold"
+            : roll < 97
+              ? "draft"
+              : "archived";
+    if (status === "available") available++;
+    statuses[status] = (statuses[status] || 0) + 1;
+    totals[category] = (totals[category] || 0) + 1;
+    cats[category] = (cats[category] || 0) + 1;
+    lots.push([
+      iso + place,
+      n,
+      photo,
+      amount,
+      price,
+      type,
+      status,
+      lon,
+      lat,
+      hash.readUInt32LE(11) % 15552000,
+      hash.subarray(16, 19).toString("hex").toUpperCase(),
+    ]);
+  }
+  report.push([
+    country,
+    count,
+    available,
+    Object.entries(cats)
+      .map(([c, n]) => c + " " + n)
+      .join(", "),
+  ]);
 }
-assert.equal(new Set(lots.map(r=>r.slice(7,9).join())).size,lots.length);
-const q=v=>v===null?"null":typeof v==="number"?v:"'"+v.replaceAll("'","''")+"'";
-const values=rows=>rows.map(r=>"("+r.map(q).join(",")+")").join(",\n");
-const template=p=>readFileSync("scripts/"+p+".sql","utf8");
-const header="-- Generated by node scripts/generate-demo.mjs. Synthetic inventory only.\nbegin;\n";
-writeFileSync("supabase/seed.sql",header+template("inventory").replace("@companies",values(regions)).replace("@sites",values(sites)).replace("@products",values(products.map((p,i)=>[i+1,...p.slice(0,5),...p.slice(8)]))).replace("@lots",values(lots)));
-writeFileSync("supabase/cleanup-demo.sql",header+template("cleanup").replace("@scope",values(lines("markets").map(([iso,,,name])=>[iso,token(name),regions.find(r=>r[0]===iso)[1],lots.filter(r=>r[0].startsWith(iso)).length]))));
-const table=rows=>rows.map(row=>"| "+row.join(" | ")+" |").join("\n");
-writeFileSync("docs/global-distribution.md",`# Global demo distribution
+assert.equal(new Set(lots.map((r) => r.slice(7, 9).join())).size, lots.length);
+const q = (v) =>
+  v === null
+    ? "null"
+    : typeof v === "number"
+      ? v
+      : "'" + v.replaceAll("'", "''") + "'";
+const values = (rows) =>
+  rows.map((r) => "(" + r.map(q).join(",") + ")").join(",\n");
+const template = (p) =>
+  readFileSync("scripts/" + p + ".sql", "utf8").replace(/\r\n/g, "\n");
+const header =
+  "-- Generated by node scripts/generate-demo.mjs. Synthetic inventory only.\nbegin;\n";
+writeFileSync(
+  "supabase/seed.sql",
+  header +
+    template("inventory")
+      .replace("@companies", values(regions))
+      .replace("@sites", values(sites))
+      .replace(
+        "@products",
+        values(
+          products.map((p, i) => [i + 1, ...p.slice(0, 5), ...p.slice(8)]),
+        ),
+      )
+      .replace("@lots", values(lots)),
+);
+const scope = values(
+  lines("markets").map(([iso, , , name]) => [
+    iso,
+    token(name),
+    regions.find((r) => r[0] === iso)[1],
+    lots.filter((r) => r[0].startsWith(iso)).length,
+  ]),
+);
+writeFileSync(
+  "supabase/cleanup-demo.sql",
+  header + template("cleanup").replace("@scope", scope),
+);
+writeFileSync(
+  "supabase/demo-headquarters.sql",
+  header + template("demo-headquarters").replace("@scope", scope),
+);
+const table = (rows) =>
+  rows.map((row) => "| " + row.join(" | ") + " |").join("\n");
+writeFileSync(
+  "docs/global-distribution.md",
+  `# Global demo distribution
 
 ${regions.length} fictional companies, ${sites.length} pickup areas and ${lots.length} synthetic listings. This is a demonstration of marketplace density. No national waste statistics or verified offers are implied. Countries outside this table have zero demo listings, including Norway, Finland, Ireland and Pakistan.
 
@@ -63,24 +165,38 @@ ${table(Object.entries(totals))}
 | Status | Listings |
 | --- | ---: |
 ${table(Object.entries(statuses))}
-`);
-console.log(lots.length,sites.length,totals,statuses);
-if(process.argv[2]){
- const countries=JSON.parse(readFileSync(process.argv[2],"utf8")).features;
- function inside(x,y,ring){
- let hit=false;
- for(let i=0,j=ring.length-1;i<ring.length;j=i++){
- const [a,b]=ring[i],[c,d]=ring[j];
- if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
- }
- return hit;
- }
- const issues=[];
- for(const [iso,x,y] of geo){
- const g=countries.find(f=>f.properties.ADM0_A3===iso).geometry;
- const polygons=g.type==="Polygon"?[g.coordinates]:g.coordinates;
- if(!polygons.some(([outer,...holes])=>inside(x,y,outer)&&!holes.some(h=>inside(x,y,h))))issues.push([iso,x,y]);
- }
- console.log(geo.length,"point checks",issues.length,"outside",issues.slice(0,8));
- assert.equal(issues.length,0);
+`,
+);
+console.log(lots.length, sites.length, totals, statuses);
+if (process.argv[2]) {
+  const countries = JSON.parse(readFileSync(process.argv[2], "utf8")).features;
+  function inside(x, y, ring) {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = ring[i],
+        [c, d] = ring[j];
+      if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit;
+    }
+    return hit;
+  }
+  const issues = [];
+  for (const [iso, x, y] of geo) {
+    const g = countries.find((f) => f.properties.ADM0_A3 === iso).geometry;
+    const polygons = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    if (
+      !polygons.some(
+        ([outer, ...holes]) =>
+          inside(x, y, outer) && !holes.some((h) => inside(x, y, h)),
+      )
+    )
+      issues.push([iso, x, y]);
+  }
+  console.log(
+    geo.length,
+    "point checks",
+    issues.length,
+    "outside",
+    issues.slice(0, 8),
+  );
+  assert.equal(issues.length, 0);
 }

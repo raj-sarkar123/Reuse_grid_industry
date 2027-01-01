@@ -10,8 +10,9 @@ export default function MaterialCard({
   return (
     <Link
       href="/materials/demo"
+      data-step
       title="Open the sample detail page"
-      className="group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change"
+      className="material-tile group bg-surface-card border border-border hover:border-primary rounded-md overflow-hidden flex flex-col transition-colors duration-state-change"
     >
       <div className="relative">
         <img

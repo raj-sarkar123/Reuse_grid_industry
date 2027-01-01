@@ -62,6 +62,50 @@ test("in-memory PostGIS transactions, ownership, storage and public projection",
     rows("update organization_members set role='admin'"),
     /permission denied/,
   );
+  await t.test(
+    "Explore headquarters require explicit consent and round before filtering",
+    async () => {
+      const area = (bounds = [-180, -90, 180, 90]) =>
+        rows("select * from get_map_companies($1,$2,$3,$4)", bounds);
+      const preview = () => one("select map_company_preview($1)", [id]);
+      await db.exec("begin");
+      try {
+        assert.deepEqual(await area(), []);
+        await one("select update_organization($1)", [
+          { ...profile, publish_contacts: true },
+        ]);
+        assert.equal(await preview(), null);
+        await one("select update_organization($1)", [
+          { ...profile, publish_headquarters: true },
+        ]);
+        assert.equal((await mine()).publish_headquarters, true);
+        await db.exec("reset role;set role anon");
+        assert.deepEqual(await area(), [
+          { id, longitude: 73.8, latitude: 18.5 },
+        ]);
+        assert.deepEqual(await area([73.82, 18.51, 73.83, 18.52]), []);
+        assert.deepEqual(await area([170, -30, -170, 30]), []);
+        assert.equal((await preview()).available, 0);
+        assert.ok(
+          !/email|address|phone|created_by|longitude|latitude|location/.test(
+            JSON.stringify(await preview()),
+          ),
+        );
+        await as(a);
+        await one("select update_organization($1)", [
+          { ...profile, publish_headquarters: false },
+        ]);
+        assert.deepEqual(await area(), []);
+        assert.equal(await preview(), null);
+      } finally {
+        await db.exec("rollback");
+      }
+      await assert.rejects(
+        rows("delete from explore_headquarters"),
+        /permission denied/,
+      );
+    },
+  );
   const path = "organizations/" + id + "/logo.webp";
   const upload = (key) =>
     rows(

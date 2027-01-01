@@ -1,12 +1,25 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { Map as GLMap, Marker } from "maplibre-gl";
 import { exploreMapOptions } from "./provider";
-import { installLayers, show } from "./layers";
-import { readMap, viewport, type Bounds, type Pin } from "./query";
+import {
+  installLayers,
+  sprites,
+  syncScene,
+  bindInteractions,
+  type Scene,
+} from "./layers";
+import { readMap, viewport, type Bounds } from "./query";
 export function useCanvas(
-  items: Pin[],
-  selected: Pin | undefined,
+  scene: Scene,
+  list: boolean,
+  onCompany: (id: string) => void,
   onMove: (b: Bounds, position: string | null) => void,
   onPick: (slug: string) => void,
   overlap: () => void,
@@ -18,9 +31,22 @@ export function useCanvas(
   const [ready, setReady] = useState(false);
   const [error, fail] = useState("");
   const [instance, setInstance] = useState(0);
-  const events = useRef({ onMove, onPick, overlap });
+  const { selected } = scene;
+  const latest = useRef(scene);
+  const applied = useRef<Scene | null>(null);
+  const events = useRef({ onMove, onPick, overlap, onCompany });
+  useLayoutEffect(() => {
+    latest.current = scene;
+    if (ref.current && applied.current) {
+      syncScene(ref.current, scene, applied.current);
+      applied.current = scene;
+    }
+  }, [scene]);
+  useLayoutEffect(() => {
+    if (!list) ref.current?.triggerRepaint();
+  }, [list]);
   useEffect(() => {
-    events.current = { onMove, onPick, overlap };
+    events.current = { onMove, onPick, overlap, onCompany };
   });
   useEffect(() => {
     let dead = false;
@@ -28,6 +54,8 @@ export function useCanvas(
     const fallback = () => {
       if (!dead) fail("Map unavailable. Use List view or reload.");
     };
+    const images = sprites();
+    let generation = 0;
     import("maplibre-gl")
       .then((gl) => {
         if (dead || !container.current) return;
@@ -37,6 +65,7 @@ export function useCanvas(
           container: container.current,
           center: [15, 20],
           zoom: 1.3,
+          fadeDuration: 0,
           maxZoom: 20,
           dragRotate: false,
           touchPitch: false,
@@ -68,17 +97,28 @@ export function useCanvas(
               "Some map tiles could not load. List view is still available.",
             );
         });
-        map.once("style.load", async () => {
+        let bound = false;
+        map.on("style.load", async () => {
           if (dead) return;
-          clearTimeout(timeout);
+          const current = ++generation;
+          applied.current = null;
+          setReady(false);
           try {
-            await installLayers(
-              map,
-              (s) => events.current.onPick(s),
-              () => events.current.overlap(),
-              ()=>dead,
-            );
-            if(!dead)setReady(true);
+            const assets = await images;
+            if (dead || current !== generation) return;
+            installLayers(map, assets, latest.current);
+            if (!bound) {
+              bindInteractions(
+                map,
+                (s) => events.current.onPick(s),
+                () => events.current.overlap(),
+                (id) => events.current.onCompany(id),
+              );
+              bound = true;
+            }
+            applied.current = latest.current;
+            clearTimeout(timeout);
+            setReady(true);
           } catch {
             fallback();
           }
@@ -90,6 +130,7 @@ export function useCanvas(
       .catch(fallback);
     return () => {
       dead = true;
+      applied.current = null;
       clearTimeout(timeout);
       user.current?.remove();
       user.current = null;
@@ -97,17 +138,17 @@ export function useCanvas(
       ref.current = null;
     };
   }, [instance]);
-  useEffect(() => {
-    if (ready && ref.current) show(ref.current, items, selected);
-  }, [ready, items, selected]);
+
+  const point =
+    selected ?? scene.companies.find((c) => c.id === scene.companyId);
   // Keep the selected marker visible above the mobile sheet and between desktop panels.
   useEffect(() => {
     const map = ref.current;
-    if (!map || !ready || !selected) return;
+    if (!map || !ready || !point) return;
     function reveal() {
-      if (!map || !selected) return;
+      if (!map || !point) return;
       const { clientWidth: w, clientHeight: h } = map.getContainer();
-      const at = map.project([selected.longitude, selected.latitude]);
+      const at = map.project([point.longitude, point.latitude]);
       const x = w >= 1024 ? (w + 304 - 352) / 2 : w / 2;
       const y = w >= 1024 ? h / 2 : Math.max(120, h * 0.32);
       if (Math.abs(at.x - x) > 2 || Math.abs(at.y - y) > 2)
@@ -118,15 +159,26 @@ export function useCanvas(
     return () => {
       map.off("resize", reveal);
     };
-  }, [ready, selected?.slug]);
-  function move(lon: number, lat: number, zoom: number, personal = false) {
+  }, [
+    ready,
+    selected?.slug,
+    scene.companyId,
+    point?.longitude,
+    point?.latitude,
+  ]);
+  const move = useCallback(function move(
+    lon: number,
+    lat: number,
+    zoom: number,
+    personal = false,
+  ) {
     privateView.current = personal;
     if (!personal) {
       user.current?.remove();
       user.current = null;
     }
     ref.current?.jumpTo({ center: [lon, lat], zoom });
-  }
+  }, []);
   async function locate(lon: number, lat: number) {
     const gl = await import("maplibre-gl");
     if (!ref.current) return;

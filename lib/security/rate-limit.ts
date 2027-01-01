@@ -4,11 +4,29 @@ import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 const occasional =
   process.env.NODE_ENV === "development" && !process.env.GEOAPIFY_API_KEY;
+function perMinute(
+  key: string,
+  fallback: number,
+  ceiling = 300,
+): [number, number] {
+  const value = Number(process.env[key]);
+  return [
+    Number.isSafeInteger(value) && value > 0
+      ? Math.min(value, ceiling)
+      : fallback,
+    60,
+  ];
+}
 export const limits = {
+  inquiry: perMinute("INQUIRY_PER_MINUTE", 5, 5),
+  reply: perMinute("MESSAGE_PER_MINUTE", 20, 20),
+  inbox: perMinute("INBOX_PER_MINUTE", 30),
+  history: perMinute("MESSAGE_HISTORY_PER_MINUTE", 90),
+  seen: perMinute("MESSAGE_READ_PER_MINUTE", 90),
+  typing: perMinute("MESSAGE_TYPING_PER_MINUTE",30),
+  stream: perMinute("MESSAGE_STREAM_PER_MINUTE", 30),
   dashboard: [60, 60],
   activity: [30, 60],
-  mapViewport: [30, 60],
-  mapPlace: [20, 60],
   marketplace: [30, 60],
   marketCategories: [30, 60],
   marketDetail: [60, 60],
@@ -74,6 +92,13 @@ export async function throttle(
 }
 export async function companyLimit(
   action:
+    | "inquiry"
+    | "reply"
+    | "inbox"
+    | "history"
+    | "seen"
+    | "typing"
+    | "stream"
     | "dashboard"
     | "activity"
     | "listingCreate"
@@ -90,7 +115,7 @@ export async function companyLimit(
   if (wait || action !== "geocode") return wait;
   return providerBudget();
 }
-export async function providerBudget() {
+async function providerBudget() {
   return (
     (await limitKeys("geoBurst", ["provider"])) ||
     (await limitKeys("geoDaily", ["provider"]))

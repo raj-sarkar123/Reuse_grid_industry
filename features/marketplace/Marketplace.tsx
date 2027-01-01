@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Map, PackageSearch, MapPin } from "lucide-react";
 import { priceLabel } from "@/features/listings/schema";
 import Controls from "./Controls";
+import QuickLook from "./QuickLook";
 import Photo from "./Photo";
 import { labels, href, type Card, type Filters, type Results } from "./query";
 export function Product({
@@ -12,49 +13,62 @@ export function Product({
   eager?: boolean;
 }) {
   return (
-    <Link
-      prefetch={false}
-      href={"/materials/" + item.slug}
-      className="group bg-surface-card rounded-md overflow-hidden border border-border hover:border-primary hover:shadow-md transition flex flex-col min-w-0"
-    >
-      <div className="aspect-[3/2] bg-surface-subtle relative overflow-hidden">
-        <Photo
-          eager={eager}
-          src={item.image}
-          alt={item.title + " from " + item.company}
-        />
-        <div className="absolute top-3 left-3 flex gap-2 text-label-md">
-          <span className="rounded bg-success-container text-primary px-2 py-1">
-            Available
-          </span>
-          {item.is_demo && (
-            <span className="rounded bg-navy text-white px-2 py-1">DEMO</span>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 p-4 flex-1 [overflow-wrap:anywhere]">
-        <p className="text-label-md text-primary truncate">{item.category}</p>
-        <h2 className="text-title-md group-hover:text-primary line-clamp-2 min-h-12">
-          {item.title}
-        </h2>
-        <p className="text-body-sm">
-          {item.quantity} {item.unit} · {labels[item.condition]}
-        </p>
-        <strong className="text-label-lg">
-          {priceLabel(item)}
-          {item.price === null && " · " + item.currency}
-        </strong>
-        <div className="mt-auto border-t border-border pt-3 text-body-sm text-text-secondary">
-          <p className="flex gap-1 items-center">
-            <MapPin size={15} />
-            <span className="truncate">
-              {item.city}, {item.country}
+    <article className="lot">
+      <Link
+        prefetch={false}
+        href={"/materials/" + item.slug}
+        className="material-tile group bg-surface-card rounded-md overflow-hidden border border-border hover:border-primary hover:shadow-md transition flex flex-col min-w-0"
+      >
+        <div className="aspect-[5/4] bg-surface-subtle relative overflow-hidden">
+          <Photo
+            eager={eager}
+            src={item.image}
+            alt={item.title + " from " + item.company}
+          />
+          <div className="absolute top-3 left-3 flex gap-2 text-label-md">
+            <span className="rounded bg-success-container text-primary px-2 py-1">
+              Available
             </span>
-          </p>
-          <p className="truncate mt-1">{item.company}</p>
+            {item.is_demo && (
+              <span className="rounded bg-navy text-white px-2 py-1">DEMO</span>
+            )}
+          </div>
         </div>
-      </div>
-    </Link>
+        <div className="flex flex-col gap-2 p-4 flex-1 [overflow-wrap:anywhere]">
+          <p className="tile-label text-label-md text-primary truncate">
+            {item.category}
+          </p>
+          <h2 className="text-title-md group-hover:text-primary line-clamp-2 min-h-12">
+            {item.title}
+          </h2>
+          <p className="text-body-sm">
+            {item.quantity} {item.unit} · {labels[item.condition]}
+          </p>
+          <strong className="tile-price text-label-lg">
+            {priceLabel(item)}
+            {item.price === null && " · " + item.currency}
+          </strong>
+          <div className="mt-auto border-t border-border pt-3 text-body-sm text-text-secondary">
+            <p className="flex gap-1 items-center">
+              <MapPin size={15} />
+              <span className="truncate">
+                {item.city}, {item.country}
+              </span>
+            </p>
+            <p className="truncate mt-1 font-semibold text-on-surface">
+              {item.company}
+            </p>
+          </div>
+        </div>
+      </Link>
+      <QuickLook
+        item={item}
+        condition={labels[item.condition]}
+        price={
+          priceLabel(item) + (item.price === null ? " · " + item.currency : "")
+        }
+      />
+    </article>
   );
 }
 export default function Marketplace({
@@ -71,19 +85,25 @@ export default function Marketplace({
   const empty =
     page > 1
       ? "No listings on this page"
-      : filters.q ? "No results for “"+filters.q+"”" : filters.country
-        ? "No available listings in " + filters.country
-        : filters.category
-          ? "No matching materials in this category"
-          : Object.keys(filters).length
-            ? "No matching materials"
-            : "No materials available yet";
+      : filters.q
+        ? "No results for “" + filters.q + "”"
+        : filters.country
+          ? "No available listings in " + filters.country
+          : filters.category
+            ? "No matching materials in this category"
+            : Object.keys(filters).length
+              ? "No matching materials"
+              : "No materials available yet";
   return (
-    <main className="company-shell">
+    <main className="company-shell directory">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="kicker mb-3">
+            <i />
+            Marketplace
+          </p>
           <h1 className="font-headline text-headline-lg">
-            Discover Industrial Materials
+            Discover industrial materials
           </h1>
           <p className="text-body-md text-text-secondary">
             Source surplus metals, polymers, textiles and by-products by pickup

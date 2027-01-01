@@ -1,4 +1,4 @@
-import {StatePanel} from "@/components/StatePanel";
+import { StatePanel } from "@/components/StatePanel";
 import {
   Archive,
   Building2,
@@ -61,7 +61,9 @@ export default function Timeline({
   return (
     <>
       {!rows.length ? (
-        <StatePanel title={older?"End of history":"No activity yet"}>New listing and profile changes will appear here.</StatePanel>
+        <StatePanel title={older ? "End of history" : "No activity yet"}>
+          New listing and profile changes will appear here.
+        </StatePanel>
       ) : (
         <ol>
           {rows.slice(0, 5).map((r) => {

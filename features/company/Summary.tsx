@@ -25,11 +25,21 @@ export default function Summary({
   owner?: boolean;
 }) {
   return (
-    <section className="bg-surface-card border border-border rounded-md p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <section className="identity bg-surface-card border border-border rounded-md p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div className="flex items-start gap-4 min-w-0">
         <CompanyLogo company={company} />
         <div className="flex flex-col gap-1 min-w-0 break-words">
-          <h1 className="text-headline-md">{company.is_demo && <span className="mr-2 bg-navy text-white px-2 py-1 rounded text-label-md">DEMO</span>}{company.name}</h1>
+          <p className="kicker mb-2">
+            {owner ? "Company workspace" : "Company profile"}
+          </p>
+          <h1 className="text-headline-lg">
+            {company.is_demo && (
+              <span className="mr-2 bg-navy text-white px-2 py-1 rounded text-label-md">
+                DEMO
+              </span>
+            )}
+            {company.name}
+          </h1>
           <p className="text-body-md text-text-secondary">
             {company.industry} · {company.city}, {company.state},{" "}
             {company.country}

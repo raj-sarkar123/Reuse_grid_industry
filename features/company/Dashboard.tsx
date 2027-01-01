@@ -9,10 +9,11 @@ export default function Dashboard({
 }: { company: Company } & Omit<OverviewProps, "companyId">) {
   const { missing, percent } = profileProgress(company);
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-8 flex flex-col gap-8">
-      <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <main className="company-shell dashboard">
+      <section className="identity flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <p className="text-body-sm text-text-secondary mb-2">
+          <p className="kicker mb-5">
+            Company dashboard ·{" "}
             {new Date().toLocaleDateString("en-GB", {
               dateStyle: "full",
               timeZone: "UTC",
@@ -22,7 +23,7 @@ export default function Dashboard({
           <div className="flex items-center gap-2 mb-1">
             <CompanyLogo company={company} />
             <h1 className="min-w-0 break-words font-headline text-headline-lg text-on-surface">
-              Welcome back, {company.name}
+              {company.name}
             </h1>
           </div>
           <p className="font-body text-body-md text-text-secondary">

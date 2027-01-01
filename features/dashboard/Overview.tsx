@@ -1,6 +1,14 @@
-import {StatePanel} from "@/components/StatePanel";
+import { StatePanel } from "@/components/StatePanel";
 import Link from "next/link";
-import { ArrowRight, Building2, Globe, List, Plus, Store } from "lucide-react";
+import {
+  Mail,
+  ArrowRight,
+  Building2,
+  Globe,
+  List,
+  Plus,
+  Store,
+} from "lucide-react";
 import Actions from "../listings/Actions";
 import { priceLabel, photoUrl } from "../listings/schema";
 import Photo from "../marketplace/Photo";
@@ -17,7 +25,7 @@ const card = "bg-surface-card border border-border rounded-md";
 const link = "text-primary text-label-lg hover:underline";
 function Stats({ counts: c }: { counts: Summary["counts"] }) {
   return (
-    <nav aria-label="Listing statistics">
+    <nav className="stats" aria-label="Listing statistics">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {(
           [
@@ -50,6 +58,16 @@ function Stats({ counts: c }: { counts: Summary["counts"] }) {
             <strong className={"text-headline-lg tabular-nums " + color}>
               {value.toLocaleString("en-US")}
             </strong>
+            <span aria-hidden="true" className="meter">
+              <span
+                className={color}
+                style={{
+                  width:
+                    (c.total_listings ? (100 * value) / c.total_listings : 0) +
+                    "%",
+                }}
+              />
+            </span>
           </Link>
         ))}
       </div>
@@ -86,7 +104,9 @@ function Recent({
       </header>
       {!rows.length ? (
         <div className="p-gutter-lg">
-          <StatePanel title="No listings yet">Publish surplus materials or save a draft to see it here.</StatePanel>
+          <StatePanel title="No listings yet">
+            Publish surplus materials or save a draft to see it here.
+          </StatePanel>
           <Link className={link} href="/listings/new">
             Create your first listing
           </Link>
@@ -210,7 +230,7 @@ export default function Overview({
             <Failure message={summary.error} />
           )}
         </div>
-        <aside className="lg:col-span-4 flex flex-col gap-6 min-w-0">
+        <aside className="workspace-rail lg:col-span-4 flex flex-col gap-6 min-w-0">
           <section id="activity" className="company-panel scroll-mt-24">
             <h2 className="text-headline-sm">Recent Activity</h2>
             {activity.data ? (
@@ -225,6 +245,7 @@ export default function Overview({
               [
                 [Plus, "Create material listing", "/listings/new"],
                 [List, "View all listings", "/listings"],
+                [Mail, "Company messages", "/messages"],
                 [Store, "Open marketplace", "/marketplace"],
                 [Globe, "Open global map", "/explore"],
                 [Building2, "Edit company profile", "/company/profile"],

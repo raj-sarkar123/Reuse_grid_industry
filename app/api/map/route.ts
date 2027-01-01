@@ -3,17 +3,13 @@ import { getServerClient } from "@/lib/supabase/server";
 import { privateHeaders } from "@/lib/supabase/session";
 import { siteOrigin } from "@/lib/security/origin";
 import { read } from "@/lib/security/read";
-import { providerBudget, throttle } from "@/lib/security/rate-limit";
 import { requestSchema, placeRequest } from "@/features/map/query";
 import { geocode } from "@/lib/geocoding/geoapify";
 import { photon } from "@/lib/geocoding/photon";
-function respond(data: unknown, status = 200, wait?: number) {
+function respond(data: unknown, status = 200) {
   return Response.json(data, {
     status,
-    headers: {
-      ...privateHeaders,
-      ...(wait ? { "Retry-After": String(wait) } : {}),
-    },
+    headers: privateHeaders,
   });
 }
 export async function POST(request: Request) {
@@ -30,32 +26,13 @@ export async function POST(request: Request) {
     if (!bytes) return respond({ message: "Invalid map request." }, 413);
     const body = JSON.parse(bytes.toString());
     const place = placeRequest.safeParse(body);
-    if (place.success) operation = "place";
-    const wait = await throttle(
-      place.success ? "mapPlace" : "mapViewport",
-      request.headers,
-    );
-    if (wait)
-      return respond(
-        {
-          message: "Request limit reached. Try again in " + wait + " seconds.",
-        },
-        429,
-        wait,
-      );
     if (place.success) {
+      operation = "place";
       const key = process.env.GEOAPIFY_API_KEY;
       if (!key && process.env.NODE_ENV !== "development")
         return respond(
           { message: "Place search unavailable. Pan the map instead." },
           503,
-        );
-      const delay = await providerBudget();
-      if (delay)
-        return respond(
-          { message: "Place search is busy. Try again later." },
-          429,
-          delay,
         );
       const places = key
         ? await geocode(place.data, key)

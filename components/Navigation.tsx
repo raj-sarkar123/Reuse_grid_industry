@@ -1,23 +1,25 @@
-import LogoImage from "@/components/LogoImage";
+import UnreadBadge from "@/features/messaging/UnreadBadge";
+import { navigationName } from "@/features/company/data";
 import Logout from "./Logout";
 import { cookies } from "next/headers";
 import { isSession } from "@/lib/supabase/session";
 import Link from "next/link";
-import { Bell, List, Plus } from "lucide-react";
+import { House, Plus, Compass, Store } from "lucide-react";
 import Brand from "./Brand";
 import MobileMenu from "./MobileMenu";
 const workspace = [
   ["/explore", "Explore"],
   ["/marketplace", "Marketplace"],
   ["/dashboard", "My Dashboard"],
+  ["/dashboard#activity", "Dashboard Activity"],
   ["/listings", "My Listings"],
-  ["/company/profile", "Company Profile"],
+  ["/company/profile", "My Company Profile"],
 ];
 const account = [
   ["/login", "Login"],
   ["/signup", "Register"],
 ];
-import { logoUrl, type PublicCompany } from "@/features/company/schema";
+import { type PublicCompany } from "@/features/company/schema";
 export default async function Navigation({
   active,
   company,
@@ -25,50 +27,52 @@ export default async function Navigation({
   active: string;
   company?: PublicCompany;
 }) {
-  const image = company && logoUrl(company);
   const map = active === "/explore";
   // Only selects the navigation variant. Protected screens validate the user independently.
   const member = (await cookies())
     .getAll()
     .some((c) => isSession(c.name) && c.value);
+  const name = member ? (company?.name ?? (await navigationName())) : undefined;
   const links = member
-    ? workspace
+    ? workspace.slice(2)
     : [
-        ["/marketplace", "Marketplace"],
-        ["/explore", "Explore Map"],
         ["/company/profile", "Companies"],
         map ? ["/dashboard", "Dashboard"] : ["/#how-it-works", "How It Works"],
+        ...account,
       ];
   const current = active.replace("[id]", "demo");
   return (
-    <header className="sticky top-0 z-40 bg-surface-card border-b border-border">
+    <header
+      data-home={active === "/" || undefined}
+      data-page={active}
+      className="site-bar sticky top-0 z-40"
+    >
       <div
         className={
           "mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-2 " +
           (map ? "" : "max-w-7xl")
         }
       >
-        <div className="flex items-center gap-2">
+        <div className="brand-block flex items-center gap-2">
           <Brand />
-          {!company &&
-            active !== "/onboarding/company" &&
-            !map &&
-            active !== "/marketplace" &&
-            active !== "/materials" &&
-            active !== "/companies" && (
-              <span
-                title="DEMO preview only"
-                className="bg-navy text-on-navy rounded-sm px-1.5 py-0.5 text-label-sm"
-              >
-                DEMO
-              </span>
-            )}
+          {active === "/materials/[id]" && (
+            <span
+              title="DEMO preview only"
+              className="bg-navy text-on-navy rounded-sm px-1.5 py-0.5 text-label-sm"
+            >
+              DEMO
+            </span>
+          )}
         </div>
-        <nav aria-label="Primary" className="hidden xl:flex items-center gap-6">
-          {links.map(([href, label]) => (
+        <nav aria-label="Primary" className="flex items-center gap-4">
+          <Link aria-label="Home" title="Home" href="/" className="home-link">
+            <House size={18} />
+          </Link>
+          {workspace.slice(0, 2).map(([href, label], i) => (
             <Link
               key={href}
               href={href}
+              title={label}
               aria-current={current === href ? "page" : undefined}
               className={
                 "text-label-lg " +
@@ -77,20 +81,14 @@ export default async function Navigation({
                   : "text-text-secondary hover:text-primary")
               }
             >
-              {label}
+              {i ? <Store size={18} /> : <Compass size={18} />}
+              <span>{label}</span>
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="nav-actions flex items-center gap-1">
           {member ? (
-            <Link
-              href="/dashboard#activity"
-              prefetch={false}
-              aria-label="Recent activity"
-              className="hidden sm:grid relative place-items-center w-10 h-10 rounded border border-border"
-            >
-              <Bell size={16} />
-            </Link>
+            <UnreadBadge />
           ) : map ? null : (
             <>
               <Link
@@ -109,34 +107,16 @@ export default async function Navigation({
           )}
           <Link
             href="/listings/new"
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-dark text-label-lg"
+            title="List Material"
+            aria-label="List Material"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-dark text-label-lg"
           >
             <Plus size={16} />
-            List a Material
+            <span>List Material</span>
           </Link>
-          {member && company && (
-            <Link
-              href="/company/profile"
-              className="hidden 2xl:flex items-center gap-2 pl-2 border-l border-border text-label-md"
-            >
-              {image && (
-                <LogoImage
-                  src={image}
-                  alt=""
-                  className="w-8 h-8 rounded-sm border border-border object-cover"
-                />
-              )}
-              <span className="max-w-32 truncate">{company.name}</span>
-            </Link>
-          )}
-          {member && <Logout />}
-          <MobileMenu
-            links={[
-              ...links,
-              ["/listings/new", "List a Material"],
-              ...(!member ? account : []),
-            ]}
-          />
+          <MobileMenu companyName={name} links={links}>
+            {member && <Logout />}
+          </MobileMenu>
         </div>
       </div>
     </header>

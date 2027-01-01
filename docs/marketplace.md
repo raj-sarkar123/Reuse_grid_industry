@@ -41,7 +41,7 @@ The discovery labels correspond to the existing Module 04 condition values. Thes
 
 Public links use /materials/{slug}. UUID links from owner and company pages redirect available records to the slug. Private owner previews remain on the UUID route. The separate /materials/demo design example is excluded from search indexing. A removed or private slug receives the same unavailable view as an unknown slug.
 
-The seller panel uses the public profile projection. Contact Seller expands disclosed contacts or explains that inquiries are forthcoming. The supplier location describes headquarters. The optional pickup marker uses the owner-approved point. /explore?material={slug} opens the interactive map. See [Module 06 setup](global-map.md).
+The seller panel uses the public profile projection. Contact Seller opens a [material inquiry](messaging-architecture.md) for eligible listings. Public contact details remain separate. The supplier location describes headquarters. The optional pickup marker uses the owner-approved point. /explore?material={slug} opens the interactive map. See [Module 06 setup](global-map.md).
 
 ## Verification
 
