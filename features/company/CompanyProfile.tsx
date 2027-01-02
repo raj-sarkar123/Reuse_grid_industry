@@ -279,7 +279,7 @@ export default function CompanyProfile({
   return (
     <form
       data-profile=""
-      aria-busy={isSubmitting}
+      aria-busy={leaving || isSubmitting}
       method="post"
       noValidate
       onSubmit={handleSubmit(save)}
@@ -357,7 +357,9 @@ export default function CompanyProfile({
           if (p) setLocationError("");
         }}
       />
-      <div className="lg:col-span-2 flex flex-wrap items-center gap-4 justify-end">
+      <div
+        className="sticky bottom-0 z-30 lg:col-span-2 flex flex-wrap items-center justify-end gap-3 bg-surface-card border border-border rounded-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-md"
+      >
         {error && (
           <p role="alert" className="text-error text-body-md mr-auto">
             {partial && "Company saved. "}
@@ -377,14 +379,14 @@ export default function CompanyProfile({
             )}
             <button
               disabled={leaving || isSubmitting}
-              className="company-button"
+              className="company-button flex-1 sm:flex-none"
               type="submit"
             >
-              {isSubmitting
+              {isSubmitting || leaving
                 ? "Saving…"
                 : company
                   ? "Save changes"
-                  : "Create company"}
+                  : "Save company profile"}
             </button>
           </>
         )}

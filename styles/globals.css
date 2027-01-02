@@ -802,11 +802,15 @@ main :is(form, fieldset) label.text-label-md {
     font-size: 1.4rem;
     letter-spacing: -0.045em;
   }
-  [data-profile] > .location-picker {
-    align-self: start;
-    position: sticky;
-    top: 5rem;
-  }
+}
+/* Let tall map panels scroll past the save bar on short screens. */
+[data-profile] > .location-picker > button:last-child {
+  width: 100%;
+  min-height: 44px;
+  scroll-margin-block: 6rem 9rem;
+}
+[data-profile] > .location-picker :is(input, button) {
+  scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom));
 }
 @media (max-width: 850px) {
   .auth-stage {

@@ -153,6 +153,25 @@ try {
         0,
         name + " width " + width,
       );
+      if (name === "onboard" || name === "profile") {
+        const save = p.getByRole("button", {
+          name: name === "profile" ? "Save changes" : "Save company profile",
+        });
+        for (const fraction of [0, 0.5, 1, 0]) {
+          await p.evaluate(f => window.scrollTo({top: f * document.documentElement.scrollHeight, behavior:"instant"}), fraction);
+          assert.ok(await save.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          }), name + " save uncovered at " + width + " scroll " + fraction);
+        }
+        const box = await save.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= 851, "Visible save at " + width);
+        assert.equal(await save.getAttribute("type"), "submit");
+        if (name === "onboard" && width === 320) {
+          await save.click();
+          await p.getByText(/Review the highlighted fields/).waitFor();
+        }
+      }
       if (name === "dashboard" && width === 1366) {
         assert.equal(await p.locator(".dash-side").count(), 0);
         assert.equal(await p.locator(".identity a").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(120, 232, 175)");
@@ -164,6 +183,18 @@ try {
         await p.screenshot({
           path: "test-results/ui-" + name + width + ".png",
         });
+    }
+    if (name === "profile" || name === "onboard") {
+      for (const width of [1366, 390, 320]) {
+        await p.setViewportSize({width, height: 620});
+        await p.getByLabel("latitude", {exact:true}).fill(String(20 + width / 10000));
+        await p.getByLabel("longitude", {exact:true}).fill("85.71");
+        const confirm = p.getByRole("button", {name:"Confirm headquarters location"});
+        await p.evaluate(() => window.scrollTo({top: document.body.scrollHeight, behavior:"instant"}));
+        await confirm.click({timeout:3000});
+        await p.getByRole("button", {name:"Location confirmed"}).waitFor();
+      }
+      await p.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
     }
     if (name === "delete") await p.getByText("Cancel").click();
     if (name === "new") {
