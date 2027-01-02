@@ -29,7 +29,7 @@ The first pass had already connected the public company view, owner edit action,
 
 Supabase creates the personal profile through the existing signup trigger. A verified account without a membership opens the existing editor in create mode. The organization and owner membership are persisted together on the first valid save, once the user has supplied the required location. Reloading resolves the membership again. Unsaved form values and files are not stored across reloads. A missing personal profile offers retry and support. An inconsistent owner lookup does not open a second create form.
 
-The signup handler checks for a missing user, duplicate responses and email-specific throttling. The form locks during submission and requires a manual retry. The existing application limit is five signup attempts per hour per IP and account key. The client uses Retry-After. Provider throttles without a precise reset time use a 60-second minimum wait. The provider may still refuse the next attempt.
+The signup handler checks for a missing user, duplicate responses and email-specific throttling. The form locks during submission and requires a manual retry. The existing application limit is five signup attempts per hour per IP and account key. The client uses Retry-After. When the provider supplies no reset time, the app reports the quota without inventing a countdown. Resends have an independent five-attempt limit followed by a 120-second cooldown. Provider quotas may still prevent delivery.
 
 ## Original verification
 

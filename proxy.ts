@@ -76,6 +76,6 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/((?!_next/|api/|auth/callback|favicon.ico|icon.svg|demo/|stitch/|robots.txt|sitemap.xml).*)",
+    "/((?!_next/|api/|auth/callback|favicon.ico|icon.svg|industry/|revolta[.](?:webp|png)$|demo/|stitch/|robots.txt|sitemap.xml).*)",
   ],
 };

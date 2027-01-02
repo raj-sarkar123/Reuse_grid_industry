@@ -99,6 +99,24 @@ test("signup handles duplicate, missing user, email quota and provider throttle"
   }
 });
 
+test("signup and resend distinguish mail delivery failure from throttling and database errors", async () => {
+  for (const mode of ["signup", "resend"]) {
+    for (const [error, status, code] of [
+      [{ status: 500, code: "unexpected_failure", message: "Error sending confirmation email" }, 502, "EMAIL_DELIVERY_FAILED"],
+      [{ status: 500, message: '525 "5.7.1 Unauthorized IP address"' }, 502, "EMAIL_DELIVERY_FAILED"],
+      [{ status: 400, code: "email_address_not_authorized" }, 502, "EMAIL_DELIVERY_FAILED"],
+      [{ status: 400, code: "email_address_invalid" }, 400, "EMAIL_ADDRESS_INVALID"],
+      [{ status: 403, code: "signup_disabled" }, 403, "SIGNUP_DISABLED"],
+      [{ status: 429, message: "Error sending confirmation email" }, 429, "RATE_LIMIT_EXCEEDED"],
+      [{ status: 500, message: "Database error saving new user" }, 503, "UNAVAILABLE"],
+    ]) {
+      const response = await fixture({ error }).submit(mode);
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), { error: code });
+    }
+  }
+});
+
 test("login and callback route by membership and reject expired verification", async () => {
   for (const member of [null, { organization_id: "existing" }]) {
     const app = fixture({ data: verified }, member);

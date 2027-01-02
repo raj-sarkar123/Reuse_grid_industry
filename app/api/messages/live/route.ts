@@ -5,6 +5,7 @@ import { subscribe } from "@/features/messaging/subscription";
 import { siteOrigin } from "@/lib/security/origin";
 import { privateHeaders } from "@/lib/supabase/session";
 export const runtime = "nodejs";
+export const maxDuration = 300;
 export async function GET(request: Request) {
   try {
     const origin = request.headers.get("origin");
@@ -51,7 +52,7 @@ export async function GET(request: Request) {
         const heartbeat = setInterval(() => send(": keepalive\n\n"), 20000);
         const expiry = setTimeout(
           () => close(),
-          Math.max(1000, (session.expires_at ?? 0) * 1000 - Date.now()),
+          Math.min(240000, Math.max(0, (session.expires_at ?? 0) * 1000 - Date.now())),
         );
         close = () => {
           if (ended) return;

@@ -1,4 +1,11 @@
-# ReUseGrid · Module 09
+# REVOLTA
+
+Surplus from one factory can be useful feedstock for another, but availability, pickup locations and supplier contacts are often scattered. REVOLTA brings them into one industrial marketplace for companies to publish surplus materials, discover pickups on a global map and negotiate reuse through material-specific conversations. ReUseGrid remains in historical names and internal identifiers.
+
+[Engineering audit](docs/module-10.md) · [Deployment, environment and rollback checklist](docs/deployment.md)
+
+The Next.js application serves React pages and route handlers. Feature modules share authentication, validation and storage services. Supabase PostgreSQL enforces organization access with RLS and transactional functions. PostGIS handles bounded viewport searches. Private object storage holds images. PostgreSQL stores conversation history and organization read state. Supabase Realtime changes reach authorized clients through a server-sent event stream with reconnect and catch-up. Upstash provides distributed request limits.
+
 
 Next.js 16 App Router, React, TypeScript, Tailwind CSS and Supabase Auth. Authentication uses React Hook Form and Zod, server-managed SSR cookies and optional local development limits. Production auth requires Upstash and trusted ingress configuration.
 
@@ -11,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-Open [ReUseGrid](http://localhost:3000), [login](http://localhost:3000/login) or [registration](http://localhost:3000/signup). Public pages and validation work without credentials. Unconfigured auth submissions return a controlled error and protected routes redirect to login. Company profiles and headquarters use Supabase and MapLibre. The [marketplace](http://localhost:3000/marketplace) uses available Supabase listings. Open [Explore](http://localhost:3000/explore) for interactive pickup discovery.
+Open [REVOLTA](http://localhost:3000), [login](http://localhost:3000/login) or [registration](http://localhost:3000/signup). Public pages and validation work without credentials. Unconfigured auth submissions return a controlled error and protected routes redirect to login. Company profiles and headquarters use Supabase and MapLibre. The [marketplace](http://localhost:3000/marketplace) uses available Supabase listings. Open [Explore](http://localhost:3000/explore) for interactive pickup discovery.
 
 ## Module 09 · Material inquiries and messaging
 
@@ -77,6 +84,10 @@ npm run build
 ```
 
 The default test origin is http://localhost:3000. Set TEST_ORIGIN to the exact origin used by the dev server. Set TEST_BROWSER=msedge for Edge. Browser screenshots go to test-results/. See [authentication and live test instructions](docs/authentication.md) for the unconfigured server checks and optional two-account tests. Use npm start after a build with the dev server stopped.
+
+## Limits and verification
+
+Demo records do not receive messages. Real delivery depends on SMTP, project quotas and authenticated Realtime subscriptions. Browser photo batches over 4 MB are resized before transfer, so retain original files separately. Map results are viewport-limited. Local integration tests use isolated PostgreSQL fixtures and cannot establish the configuration of a hosted project. See the [release gates](docs/deployment.md) before connecting a production domain.
 
 ## Project map
 

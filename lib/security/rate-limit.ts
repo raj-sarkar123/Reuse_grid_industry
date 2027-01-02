@@ -133,7 +133,7 @@ function storage() {
   )
     throw Error("Rate limiter unavailable");
   return {
-    redis: dev ? null : new Redis({ url: url!, token: token!, retry: false }),
+    redis: dev ? null : new Redis({ url: url!, token: token!, retry: false, signal: AbortSignal.timeout(3500) }),
     digest: (key:string) => createHmac("sha256", secret).update(key).digest("hex"),
   };
 }

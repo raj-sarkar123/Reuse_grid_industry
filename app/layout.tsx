@@ -7,6 +7,11 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "@/styles/globals.css";
 import Motion from "@/components/Motion";
 import { connection } from "next/server";
+export const metadata = {
+  title: "REVOLTA",
+  description: "Find industrial surplus, compare pickup locations and contact companies to put materials back into use.",
+};
+
 export default async function RootLayout({
   children,
 }: {

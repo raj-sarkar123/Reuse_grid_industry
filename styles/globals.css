@@ -2884,8 +2884,13 @@ main.messages {
   box-shadow: none;
   padding: 0;
 }
+.site-bar[data-home] .wordmark {
+  background-image: url(/industry/revolta-home.png);
+  aspect-ratio: 1072 / 244;
+}
 @media (max-width: 730px) {
-  .site-bar .wordmark {
+  .site-bar .wordmark,
+  .site-bar[data-home] .wordmark {
     width: 2.5rem;
     aspect-ratio: 1.34;
     background-position: left;

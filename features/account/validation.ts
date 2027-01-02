@@ -49,6 +49,10 @@ export const schemas = {
 };
 export type Mode = keyof typeof schemas;
 export const messages = {
+  EMAIL_DELIVERY_FAILED:
+    "We couldn't send the verification email. Please contact support to check email delivery before trying again.",
+  EMAIL_ADDRESS_INVALID: "Check your email address and try again.",
+  SIGNUP_DISABLED: "Email registration is currently disabled. Please contact support.",
   SIGNUP_CONFLICT:
     "We couldn’t register this email. If you already have an account, sign in or reset your password.",
   EMAIL_LIMIT:

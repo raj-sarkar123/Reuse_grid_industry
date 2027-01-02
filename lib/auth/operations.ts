@@ -17,12 +17,15 @@ import { getServerClient } from "@/lib/supabase/server";
 import { destination } from "@/lib/security/redirects";
 import { authorizeRecovery } from "./recovery";
 export function failure(error: Failure, status = 400, retry?: number) {
+  const requestId = crypto.randomUUID();
+  console.warn(JSON.stringify({ feature: "auth", requestId, code: error, status }));
   return NextResponse.json(
     { error },
     {
       status,
       headers: {
         ...privateHeaders,
+        "X-Request-Id": requestId,
         ...(retry ? { "Retry-After": String(retry) } : {}),
       },
     },
@@ -70,6 +73,17 @@ function providerError(error: { code?: string; status?: number; message?:string 
   const wait = Math.max(Number.isSafeInteger(delay) ? delay : 0, Number.isSafeInteger(seconds) ? seconds : 0, 0) || undefined;
   if (error.code === "over_email_send_rate_limit")
     return failure("EMAIL_LIMIT", 429, wait);
+  // Supabase can return unexpected_failure for an SMTP rejection. Never
+  // forward the raw provider message or mistake it for a successful signup.
+  if (mode === "signup" || mode === "resend") {
+    if (error.code === "email_address_invalid") return failure("EMAIL_ADDRESS_INVALID");
+    if (error.code === "signup_disabled" || error.code === "email_provider_disabled")
+      return failure("SIGNUP_DISABLED", 403);
+    if (error.status !== 429 && (
+      error.code === "email_address_not_authorized" ||
+      /error sending (?:confirmation|verification) email|525\s+["']?5\.7\.1\s+unauthorized ip address/i.test(error.message ?? "")
+    )) return failure("EMAIL_DELIVERY_FAILED", 502);
+  }
   if (
     mode === "signup" &&
     [

@@ -28,7 +28,7 @@ export async function api<T>(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(command),
     cache: "no-store",
-    signal,
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
   });
   const result = await response.json();
   if ([401, 403, 404].includes(response.status))

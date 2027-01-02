@@ -1,4 +1,5 @@
 "use client";
+import { fitUploads } from "@/lib/upload-budget";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import LogoImage from "@/components/LogoImage";
@@ -225,6 +226,8 @@ export default function CompanyProfile({
     lock.current = true;
     let saved = false;
     try {
+      const [logo] = file ? await fitUploads([file]).catch((e:Error) => {setFailure(e.message);return [];}) : [];
+      if(file && !logo) return;
       const response = await fetch(
         "/api/company/" + (company ? "update" : "create"),
         {
@@ -240,11 +243,11 @@ export default function CompanyProfile({
         return;
       }
       saved = true;
-      if (file) {
+      if (logo) {
         const upload = await fetch("/api/company/logo", {
           method: "POST",
-          headers: { "Content-Type": file.type },
-          body: file,
+          headers: { "Content-Type": logo.type },
+          body: logo,
           signal: AbortSignal.timeout(30000),
         });
         if (!upload.ok) {

@@ -183,7 +183,7 @@ export async function POST(request: Request) {
     const json = type.split(";")[0] === "application/json";
     if (!json && !type.startsWith("multipart/form-data;"))
       return fail("Unsupported request.", 415);
-    const bytes = await read(request, json ? 2048 : 41 * 1024 * 1024);
+    const bytes = await read(request, json ? 2048 : 4_400_000);
     if (!bytes) return fail("Request too large.", 413);
     if (json) {
       const result = management.safeParse(JSON.parse(bytes.toString()));

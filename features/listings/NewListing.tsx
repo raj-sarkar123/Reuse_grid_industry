@@ -1,4 +1,5 @@
 "use client";
+import { fitUploads } from "@/lib/upload-budget";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import Link from "next/link";
@@ -214,9 +215,8 @@ export default function ListingForm({
           order: photos.map((x) => (x.file ? null : x.id)),
         }),
       );
-      photos.forEach((x) => {
-        if (x.file) body.append("photo", x.file, "material");
-      });
+      const images = await fitUploads(photos.flatMap(x => x.file ? [x.file] : []));
+      for (const image of images) body.append("photo", image, "material");
       const { pending } = await upload(body, setProgress);
       transition(() =>
         router.replace("/listings?saved=1" + (pending ? "&pending=1" : "")),
